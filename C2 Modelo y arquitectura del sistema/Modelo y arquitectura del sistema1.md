@@ -116,7 +116,7 @@ Después de verificar la respuesta ACK del esclavo, carga el byte de datos y rea
 <img width="1591" height="1596" alt="ASMdatapath-I2C_escritura_ASM_datapath (1)" src="https://github.com/user-attachments/assets/15556227-f1af-4cc4-8a17-2d02e384d52b" />
 
 
-### 3.2. Secuencia de lectura
+### 1.5.2. Secuencia de lectura
 
 El proceso de lectura comienza con la transmisión de la dirección del dispositivo esclavo y el bit de lectura. Una vez recibida la confirmación ACK, el controlador libera la línea SDA para permitir que el esclavo transmita los datos.
 
@@ -127,7 +127,7 @@ Los bits recibidos se almacenan progresivamente en el registro de desplazamiento
 <img width="1597" height="1957" alt="ASMdatapath-I2C_lectura_ASM_datapath (1)" src="https://github.com/user-attachments/assets/8125924e-7815-489f-9c2b-f845fc1faddf" />
 
 
-### 3.3. Señales de control y datos utilizadas en los diagramas
+### 1.5.3. Señales de control y datos utilizadas en los diagramas
 
 Las siguientes señales permiten coordinar las operaciones del controlador y la transferencia de información entre los bloques del Datapath.
 
@@ -171,20 +171,89 @@ Las siguientes señales permiten coordinar las operaciones del controlador y la 
 | ack_bit | 1 bit | Almacena el nivel de SDA muestreado para determinar si el esclavo respondió ACK o NACK. |
 | ack_error | 1 bit | Indica que se detectó una respuesta NACK del dispositivo esclavo. |
 
-#### Señales de operación y control del bus
+1.6. Activación de señales de control
 
-| Señal | Ancho | Descripción |
-|---|---|---|
-| CMD_rd | 1 bit | Indica una solicitud de lectura de un nuevo byte. |
-| CMD_wr | 1 bit | Indica una solicitud de escritura de un nuevo byte. |
-| CMD_stop | 1 bit | Indica una solicitud relacionada con la finalización de la comunicación. |
-| bus_HOLD | 1 bit | Indica que el controlador mantiene ocupado el bus para continuar la comunicación sin generar una condición STOP. |
-| ready | 1 bit | Indica que el controlador se encuentra disponible para recibir una operación. |
+En esta sección se presentan los diagramas de activación de señales correspondientes a las operaciones de escritura y lectura del controlador I²C Master.
+
+Estos diagramas complementan los modelos ASMD anteriores, mostrando la relación entre los estados de la máquina de control y las señales que se activan durante cada etapa del protocolo. De esta manera, es posible identificar cuándo se habilitan las operaciones de carga de registros, incremento del contador, desplazamiento de datos, selección de las líneas SDA y SCL, y verificación de las respuestas ACK/NACK.
+
+#### 1.6.1. Activación de señales durante la escritura
+
+El diagrama representa las señales de control activadas en cada estado de la secuencia de escritura, desde la solicitud de inicio hasta la finalización de la comunicación. Se identifican las operaciones realizadas por los bloques del Datapath durante la transmisión de la dirección y los bytes de datos.
+
+*Diagrama de activación de señales – Escritura*
+
+
+<img width="2280" height="13527" alt="ASMdatapath-Comandos Escritura (2)" src="https://github.com/user-attachments/assets/a4aa1c0c-6741-4f12-8f59-60aae4c865da" />
 
 
 
+#### 1.6.2. Activación de señales durante la lectura
+
+El diagrama muestra las señales de control activadas durante la secuencia de lectura, incluyendo la transmisión de la dirección, la recepción y almacenamiento de los bits, la verificación de las respuestas del esclavo y la generación de ACK/NACK por parte del maestro.
+
+*Diagrama de activación de señales – Lectura*
 
 
+<img width="2340" height="13947" alt="ASMdatapath-Comandos lectura (1)" src="https://github.com/user-attachments/assets/b2f4c0eb-222f-4f51-94ac-0c5331846eab" />
+
+
+1.7
+
+4. Arquitectura funcional interna del controlador I²C Master
+
+En esta sección se presenta la organización interna del núcleo I²C Master mediante dos diagramas complementarios. El primero representa la interconexión entre el Controller y el Datapath, mientras que el segundo muestra la estructura interna del camino de datos y las conexiones entre sus bloques funcionales.
+
+1.7.1. Interconexión entre Controller y Datapath
+
+El núcleo I²C Master está compuesto por dos bloques principales:
+
+- Controller: implementa la máquina de estados, interpreta las solicitudes de operación y genera las señales de control necesarias para ejecutar las secuencias de lectura, escritura y finalización de la comunicación.
+- Datapath: contiene los registros, el contador, el temporizador y los circuitos de selección que permiten procesar los datos y controlar las líneas SDA y SCL.
+
+La interacción entre ambos bloques se realiza mediante señales de control y estado. El Controller ordena las operaciones que debe ejecutar el Datapath y recibe información sobre el avance de estas operaciones para determinar las transiciones de la máquina de estados.
+
+Diagrama de interconexión Controller–Datapath
+
+<img width="3684" height="1878" alt="ASMdatapath-Diagrama de Bloques I2C (1)" src="https://github.com/user-attachments/assets/cdff1a1f-da62-41dc-8774-9c65b1bd560c" />
+
+1.7.2. Arquitectura interna del Datapath
+
+El Datapath está organizado en bloques funcionales que trabajan conjuntamente durante las operaciones de transmisión y recepción:
+
+- Registro D: almacena la dirección del dispositivo esclavo junto con el bit R/W o el byte que será transmitido.
+- Contador (i): determina la posición del bit que se procesa durante la comunicación.
+- Temporizador: genera la señal de temporización utilizada para sincronizar las fases del protocolo.
+- Registro rx_sh: almacena progresivamente los bits recibidos desde la línea SDA.
+- Selector SDA/SCL: determina el comportamiento lógico de las líneas de comunicación según las señales de control recibidas.
+- REGISTER_OUT: registra las señales de control destinadas a las salidas del controlador.
+- Buffer SDA/SCL: implementa la interfaz de salida de drenador abierto para controlar eléctricamente las líneas del bus.
+
+Diagrama interno del Datapath
+
+<img width="2610" height="2193" alt="ASMdatapath-Bloques I2C (3)" src="https://github.com/user-attachments/assets/d4df752a-273f-4dd5-adb7-c84af4420ce6" />
+
+1.7.3 3. Señales complementarias de la arquitectura funcional
+
+Las señales de control y datos que aparecen en estos diagramas ya fueron descritas en los apartados anteriores. Por lo tanto, no se repiten sus definiciones en esta sección.
+
+Se destaca únicamente la siguiente señal, que aparece en el diagrama de interconexión:
+
+Señal| Ancho| Descripción
+"launch_nack"| 1 bit| Indica al Datapath la generación de una respuesta NACK por parte del maestro durante una operación de lectura.
+
+La nomenclatura de las señales debe mantenerse uniforme en los diagramas ASMD, los diagramas de activación y la arquitectura funcional. Las señales "sda_sel" y "scl_sel" deben utilizar los mismos nombres adoptados para "sda_select" y "scl_select" en el resto de la documentación, si se confirma que representan las mismas funciones.
+
+5. Máquina de estados del controlador I²C Master
+
+La máquina de estados (FSM) define el comportamiento secuencial del controlador I²C Master. Mediante sus estados y transiciones, coordina las operaciones de inicio, transmisión, recepción, confirmación y finalización de la comunicación.
+
+El siguiente diagrama presenta la estructura general de la máquina de estados y las relaciones entre sus diferentes etapas.
+
+Diagrama de estados del controlador I²C Master
+
+
+<img width="2127" height="1170" alt="ASMdatapath-Página-6 (1)" src="https://github.com/user-attachments/assets/9470fa40-e102-4166-bba4-07bf892bbdda" />
 
 
 
