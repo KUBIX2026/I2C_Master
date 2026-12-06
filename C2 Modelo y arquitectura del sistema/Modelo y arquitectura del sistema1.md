@@ -23,7 +23,7 @@ El controlado I2C recibe comandos, datos y parámetros de configuración desde e
 
 
 
-### 2.1. Entradas del controlador
+### 1.3.1. Entradas del controlador
 
 #### Señales de sincronización y control
 
@@ -45,7 +45,7 @@ El controlado I2C recibe comandos, datos y parámetros de configuración desde e
 | `tx_byte` | 8 bits | Byte que será transmitido al dispositivo esclavo. |
 | `prescaler` | Según implementación | Configura la temporización del bus I²C. |
 
-### 2.2. Salidas del controlador
+### 1.3.2. Salidas del controlador
 
 #### Señales de control y estado
 
@@ -76,7 +76,7 @@ La comunicación entre el procesador y el periférico se realiza mediante un con
 <img width="1651" height="752" alt="ASMdatapath-CPU-CSR-I2C" src="https://github.com/user-attachments/assets/9998c20a-666f-4c4e-b112-b1113d44070f" />
 
 
-### 1.4. Interfaz entre el procesador y los registros CSR
+### 1.4.1. Interfaz entre el procesador y los registros CSR
 
 #### Señales de sincronización y selección
 
@@ -101,12 +101,94 @@ La comunicación entre el procesador y el periférico se realiza mediante un con
 | `mem_wr` | 1 bit | Habilita una operación de escritura en los registros CSR. |
 | `mem_rd` | 1 bit | Habilita una operación de lectura de los registros CSR. |
 
+## 1.5. Funcionamiento secuencial del controlador I²C Master
+
+En esta sección se presentan los diagramas ASMD correspondientes a las operaciones de escritura y lectura del controlador I²C Master. Estos diagramas describen la secuencia de estados, las condiciones de transición y las operaciones que se ejecutan durante cada proceso.
+
+### 1.5.1. Secuencia de escritura
+
+El proceso de escritura comienza cuando el controlador recibe la solicitud de inicio. Posteriormente, carga la dirección del dispositivo esclavo junto con el bit de escritura, genera la condición START y transmite la dirección bit a bit.
+
+Después de verificar la respuesta ACK del esclavo, carga el byte de datos y realiza su transmisión. El controlador puede continuar enviando bytes mientras recibe nuevas solicitudes de escritura, mantener el bus ocupado o finalizar la comunicación mediante la condición STOP.
+
+*Diagrama ASMD de escritura*
+
+<img width="1591" height="1596" alt="ASMdatapath-I2C_escritura_ASM_datapath (1)" src="https://github.com/user-attachments/assets/15556227-f1af-4cc4-8a17-2d02e384d52b" />
+
+
+### 3.2. Secuencia de lectura
+
+El proceso de lectura comienza con la transmisión de la dirección del dispositivo esclavo y el bit de lectura. Una vez recibida la confirmación ACK, el controlador libera la línea SDA para permitir que el esclavo transmita los datos.
+
+Los bits recibidos se almacenan progresivamente en el registro de desplazamiento. Al completar un byte, se verifica si se desea continuar la lectura o finalizarla mediante una respuesta ACK o NACK del maestro. Finalmente, se ejecuta la condición STOP cuando corresponde.
+
+*Diagrama ASMD de lectura*
+
+<img width="1597" height="1957" alt="ASMdatapath-I2C_lectura_ASM_datapath (1)" src="https://github.com/user-attachments/assets/8125924e-7815-489f-9c2b-f845fc1faddf" />
+
+
+### 3.3. Señales de control y datos utilizadas en los diagramas
+
+Las siguientes señales permiten coordinar las operaciones del controlador y la transferencia de información entre los bloques del Datapath.
+
+#### Señales de control de registros y temporización
+
+| Señal | Ancho | Descripción |
+|---|---|---|
+| q_tick | 1 bit | Indica que se ha cumplido el intervalo de temporización y permite avanzar en las fases de comunicación. |
+| load_addr | 1 bit | Habilita la carga de la dirección del esclavo y el bit R/W en el registro D. |
+| load_tx | 1 bit | Habilita la carga del byte que será transmitido en el registro D. |
+| clear_index | 1 bit | Reinicia el contador de bits. |
+| increment_index | 1 bit | Ordena incrementar el contador durante la transmisión o recepción. |
+| shift_in | 1 bit | Habilita el desplazamiento de los bits recibidos en el registro rx_sh. |
+| sample_ack | 1 bit | Habilita la captura del nivel de SDA para verificar la respuesta del esclavo. |
+
+#### Señales del contador y selección de datos
+
+| Señal | Ancho | Descripción |
+|---|---|---|
+| bit_index (i) | 3 bits* | Indica la posición del bit que se está transmitiendo o recibiendo. |
+| last_bit | 1 bit | Indica que se ha completado la secuencia de ocho bits. |
+| D_out[7:0] | 8 bits | Representa la salida del registro D hacia el multiplexor. |
+| tx_bit | 1 bit | Contiene el bit seleccionado del registro D para su transmisión. |
+
+#### Señales de selección de SDA y SCL
+
+| Señal | Ancho | Descripción |
+|---|---|---|
+| sda_select | Según implementación | Controla la selección del comportamiento de la línea SDA, permitiendo conducirla a nivel bajo o liberarla. |
+| scl_select | Según implementación | Controla la selección del comportamiento de la línea SCL, permitiendo conducirla a nivel bajo o liberarla. |
+| sda_low | 1 bit | Ordena al buffer SDA conducir la línea a nivel bajo cuando está activa. |
+| scl_low | 1 bit | Ordena al buffer SCL conducir la línea a nivel bajo cuando está activa. |
+
+#### Señales de recepción y confirmación
+
+| Señal | Ancho | Descripción |
+|---|---|---|
+| sda_in | 1 bit | Representa el nivel lógico presente en la línea SDA. |
+| rx_sh[7:0] | 8 bits | Registro de desplazamiento que almacena progresivamente los bits recibidos. |
+| rx_byte[7:0] | 8 bits | Contiene el byte recibido una vez completada su captura. |
+| ack_bit | 1 bit | Almacena el nivel de SDA muestreado para determinar si el esclavo respondió ACK o NACK. |
+| ack_error | 1 bit | Indica que se detectó una respuesta NACK del dispositivo esclavo. |
+
+#### Señales de operación y control del bus
+
+| Señal | Ancho | Descripción |
+|---|---|---|
+| CMD_rd | 1 bit | Indica una solicitud de lectura de un nuevo byte. |
+| CMD_wr | 1 bit | Indica una solicitud de escritura de un nuevo byte. |
+| CMD_stop | 1 bit | Indica una solicitud relacionada con la finalización de la comunicación. |
+| bus_HOLD | 1 bit | Indica que el controlador mantiene ocupado el bus para continuar la comunicación sin generar una condición STOP. |
+| ready | 1 bit | Indica que el controlador se encuentra disponible para recibir una operación. |
 
 
 
 
 
-**Figura 3.2 Diagrama de estados del I²C Master.**
+
+
+
+
 
 
 
