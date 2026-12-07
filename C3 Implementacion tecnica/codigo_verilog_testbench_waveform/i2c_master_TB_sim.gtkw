@@ -1,0 +1,96 @@
+[timestart] 0
+[size] 1400 800
+[signals_width] 260
+[sst_expanded] 1
+@200
+-BUS I2C
+@28
+i2c_master_TB.sda
+@28
+i2c_master_TB.scl
+@28
+i2c_master_TB.clk
+@28
+i2c_master_TB.rst
+@200
+-INTERFAZ CSR
+@28
+i2c_master_TB.cs
+@28
+i2c_master_TB.rd
+@22
+i2c_master_TB.wmask[3:0]
+@22
+i2c_master_TB.addr[31:0]
+@22
+i2c_master_TB.d_in[31:0]
+@22
+i2c_master_TB.d_out[31:0]
+@200
+-REGISTROS
+@28
+i2c_master_TB.dut.cmd_strobe
+@22
+i2c_master_TB.dut.cmd_bits[5:0]
+@22
+i2c_master_TB.dut.slave_addr[6:0]
+@22
+i2c_master_TB.dut.prescaler[15:0]
+@22
+i2c_master_TB.dut.tx_data[7:0]
+@22
+i2c_master_TB.dut.rx_data[7:0]
+@22
+i2c_master_TB.dut.status[3:0]
+@200
+-CONTROL MASTER
+@22
+i2c_master_TB.dut.u_core.state[3:0]
+@22
+i2c_master_TB.dut.u_core.phase[1:0]
+@28
+i2c_master_TB.dut.u_core.tick_4x
+@22
+i2c_master_TB.dut.u_core.bit_cnt[2:0]
+@28
+i2c_master_TB.dut.u_core.ready
+@28
+i2c_master_TB.dut.u_core.bus_hold
+@28
+i2c_master_TB.dut.u_core.done
+@28
+i2c_master_TB.dut.u_core.ack_err
+@28
+i2c_master_TB.dut.u_core.waiting_stretch
+@28
+i2c_master_TB.dut.u_core.stop_after_read
+@200
+-DATAPATH Y OPEN DRAIN
+@22
+i2c_master_TB.dut.u_core.shift_reg[7:0]
+@22
+i2c_master_TB.dut.u_core.rx_shift[7:0]
+@28
+i2c_master_TB.dut.u_core.sda_oe_n
+@28
+i2c_master_TB.dut.u_core.scl_oe_n
+@28
+i2c_master_TB.dut.u_core.sda_sync
+@28
+i2c_master_TB.dut.u_core.scl_sync
+@200
+-ESCLAVO SIMULADO
+@22
+i2c_master_TB.u_slave.state[2:0]
+@22
+i2c_master_TB.u_slave.bit_idx[2:0]
+@28
+i2c_master_TB.u_slave.rw_mode
+@28
+i2c_master_TB.u_slave.sda_drive_low
+@22
+i2c_master_TB.u_slave.reg_ptr[7:0]
+@22
+i2c_master_TB.u_slave.shift_in[7:0]
+@22
+i2c_master_TB.u_slave.shift_out[7:0]

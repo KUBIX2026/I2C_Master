@@ -1,0 +1,449 @@
+make: Atención: El archivo 'Makefile' tiene una hora de modificación 16967 s en el futuro
+mkdir -p resultados/svg
+
+ /----------------------------------------------------------------------------\
+ |  yosys -- Yosys Open SYnthesis Suite                                       |
+ |  Copyright (C) 2012 - 2026  Claire Xenia Wolf <claire@yosyshq.com>         |
+ |  Distributed under an ISC-like license, type "license" to see terms        |
+ \----------------------------------------------------------------------------/
+ Yosys 0.67+92 (git sha1 30fe16c7f-dirty, Release, Clang /usr/bin/clang++ 18.1.8)
+
+-- Running command `read_verilog i2c_master_core.v peripheral_i2c.v perip_i2c.v; hierarchy -check -top i2c_master_core; proc; opt; write_json resultados/svg/i2c_master_core.json' --
+
+1. Executing Verilog-2005 frontend: i2c_master_core.v
+Parsing Verilog input from `i2c_master_core.v' to AST representation.
+i2c_master_core.v:59: Warning: Yosys has only limited support for tri-state logic at the moment.
+i2c_master_core.v:60: Warning: Yosys has only limited support for tri-state logic at the moment.
+Generating RTLIL representation for module `\i2c_master_core'.
+Successfully finished Verilog frontend.
+
+2. Executing Verilog-2005 frontend: peripheral_i2c.v
+Parsing Verilog input from `peripheral_i2c.v' to AST representation.
+Generating RTLIL representation for module `\peripheral_i2c'.
+Successfully finished Verilog frontend.
+
+3. Executing Verilog-2005 frontend: perip_i2c.v
+Parsing Verilog input from `perip_i2c.v' to AST representation.
+Generating RTLIL representation for module `\perip_i2c'.
+Successfully finished Verilog frontend.
+
+4. Executing HIERARCHY pass (managing design hierarchy).
+
+4.1. Analyzing design hierarchy..
+Top module:  \i2c_master_core
+
+4.2. Analyzing design hierarchy..
+Top module:  \i2c_master_core
+Removing unused module `\perip_i2c'.
+Removing unused module `\peripheral_i2c'.
+Removed 2 unused modules.
+
+5. Executing PROC pass (convert processes to netlists).
+
+5.1. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Cleaned up 0 empty switches.
+
+5.2. Executing PROC_RMDEAD pass (remove dead branches from decision trees).
+Marked 19 switch rules as full_case in process $proc$i2c_master_core.v:86$18 in module i2c_master_core.
+Marked 1 switch rules as full_case in process $proc$i2c_master_core.v:67$5 in module i2c_master_core.
+Removed a total of 0 dead cases.
+
+5.3. Executing PROC_PRUNE pass (remove redundant assignments in processes).
+Removed 4 redundant assignments.
+Promoted 0 assignments to connections.
+
+5.4. Executing PROC_INIT pass (extract init attributes).
+
+5.5. Executing PROC_ARST pass (detect async resets in processes).
+
+5.6. Executing PROC_ROM pass (convert switches to ROMs).
+Converted 0 switches.
+<suppressed ~32 debug messages>
+
+5.7. Executing PROC_MUX pass (convert decision trees to multiplexers).
+Creating decoders for process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+     1/14: $0\sda_oe_n[0:0]
+     2/14: $0\scl_oe_n[0:0]
+     3/14: $0\ack_err[0:0]
+     4/14: $0\done[0:0]
+     5/14: $0\bus_hold[0:0]
+     6/14: $0\ready[0:0]
+     7/14: $0\stop_after_read[0:0]
+     8/14: $0\bit_cnt[2:0]
+     9/14: $0\rx_shift[7:0]
+    10/14: $0\shift_reg[7:0]
+    11/14: $0\phase[1:0]
+    12/14: $0\presc_cnt[15:0]
+    13/14: $0\state[3:0]
+    14/14: $0\rx_data[7:0]
+Creating decoders for process `\i2c_master_core.$proc$i2c_master_core.v:67$5'.
+     1/4: $0\sda_sync[0:0]
+     2/4: $0\sda_ff1[0:0]
+     3/4: $0\scl_sync[0:0]
+     4/4: $0\scl_ff1[0:0]
+
+5.8. Executing PROC_DLATCH pass (convert process syncs to latches).
+
+5.9. Executing PROC_DFF pass (convert process syncs to FFs).
+Creating register for signal `\i2c_master_core.\rx_data' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$495' with positive edge clock.
+Creating register for signal `\i2c_master_core.\state' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$496' with positive edge clock.
+Creating register for signal `\i2c_master_core.\presc_cnt' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$497' with positive edge clock.
+Creating register for signal `\i2c_master_core.\phase' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$498' with positive edge clock.
+Creating register for signal `\i2c_master_core.\shift_reg' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$499' with positive edge clock.
+Creating register for signal `\i2c_master_core.\rx_shift' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$500' with positive edge clock.
+Creating register for signal `\i2c_master_core.\bit_cnt' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$501' with positive edge clock.
+Creating register for signal `\i2c_master_core.\stop_after_read' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$502' with positive edge clock.
+Creating register for signal `\i2c_master_core.\ready' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$503' with positive edge clock.
+Creating register for signal `\i2c_master_core.\bus_hold' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$504' with positive edge clock.
+Creating register for signal `\i2c_master_core.\done' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$505' with positive edge clock.
+Creating register for signal `\i2c_master_core.\ack_err' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$506' with positive edge clock.
+Creating register for signal `\i2c_master_core.\scl_oe_n' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$507' with positive edge clock.
+Creating register for signal `\i2c_master_core.\sda_oe_n' using process `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+  created $dff cell `$procdff$508' with positive edge clock.
+Creating register for signal `\i2c_master_core.\scl_ff1' using process `\i2c_master_core.$proc$i2c_master_core.v:67$5'.
+  created $dff cell `$procdff$509' with positive edge clock.
+Creating register for signal `\i2c_master_core.\scl_sync' using process `\i2c_master_core.$proc$i2c_master_core.v:67$5'.
+  created $dff cell `$procdff$510' with positive edge clock.
+Creating register for signal `\i2c_master_core.\sda_ff1' using process `\i2c_master_core.$proc$i2c_master_core.v:67$5'.
+  created $dff cell `$procdff$511' with positive edge clock.
+Creating register for signal `\i2c_master_core.\sda_sync' using process `\i2c_master_core.$proc$i2c_master_core.v:67$5'.
+  created $dff cell `$procdff$512' with positive edge clock.
+
+5.10. Executing PROC_MEMWR pass (convert process memory writes to cells).
+
+5.11. Executing PROC_CLEAN pass (remove empty switches from decision trees).
+Found and cleaned up 31 empty switches in `\i2c_master_core.$proc$i2c_master_core.v:86$18'.
+Removing empty process `i2c_master_core.$proc$i2c_master_core.v:86$18'.
+Found and cleaned up 1 empty switch in `\i2c_master_core.$proc$i2c_master_core.v:67$5'.
+Removing empty process `i2c_master_core.$proc$i2c_master_core.v:67$5'.
+Cleaned up 32 empty switches.
+
+5.12. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master_core.
+<suppressed ~31 debug messages>
+
+6. Executing OPT pass (performing simple optimizations).
+
+6.1. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master_core.
+
+6.2. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master_core'.
+Computing hashes of 309 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+Computing hashes of 199 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+Computing hashes of 194 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+<suppressed ~345 debug messages>
+Removed a total of 115 cells.
+
+6.3. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~161 debug messages>
+
+6.4. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master_core.
+    New ctrl vector for $pmux cell $procmux$126: { $procmux$477_CMP $auto$opt_reduce.cc:137:opt_pmux$514 }
+    New ctrl vector for $pmux cell $procmux$120: { $auto$opt_reduce.cc:137:opt_pmux$518 $auto$opt_reduce.cc:137:opt_pmux$516 }
+    New ctrl vector for $pmux cell $procmux$115: { $auto$opt_reduce.cc:137:opt_pmux$520 $procmux$330_CMP }
+    New ctrl vector for $pmux cell $procmux$110: { $auto$opt_reduce.cc:137:opt_pmux$522 $procmux$330_CMP }
+    New ctrl vector for $pmux cell $procmux$104: { $auto$opt_reduce.cc:137:opt_pmux$524 $procmux$330_CMP }
+    New ctrl vector for $pmux cell $procmux$99: { $auto$opt_reduce.cc:137:opt_pmux$526 $procmux$330_CMP }
+    New ctrl vector for $pmux cell $procmux$92: { $auto$opt_reduce.cc:137:opt_pmux$528 $procmux$129_CMP [0] }
+    New ctrl vector for $pmux cell $procmux$82: { $auto$opt_reduce.cc:137:opt_pmux$530 $procmux$129_CTRL }
+    New ctrl vector for $pmux cell $procmux$76: { $auto$opt_reduce.cc:137:opt_pmux$534 $auto$opt_reduce.cc:137:opt_pmux$532 }
+    New ctrl vector for $pmux cell $procmux$70: { $procmux$404_CMP $procmux$412_CMP $auto$opt_reduce.cc:137:opt_pmux$536 $procmux$451_CMP $procmux$456_CMP $procmux$461_CMP }
+    New ctrl vector for $pmux cell $procmux$65: { $auto$opt_reduce.cc:137:opt_pmux$540 $auto$opt_reduce.cc:137:opt_pmux$538 }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$513: { $procmux$330_CMP $procmux$129_CMP }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$519: { $procmux$477_CMP $procmux$129_CMP }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$521: { $procmux$477_CMP $procmux$129_CMP }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$523: { $procmux$477_CMP $procmux$129_CMP }
+    New input vector for $reduce_or cell $auto$opt_reduce.cc:131:opt_pmux$525: { $procmux$477_CMP $procmux$129_CMP }
+  Optimizing cells in module \i2c_master_core.
+Performed a total of 16 changes.
+
+6.5. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master_core'.
+Computing hashes of 208 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+Computing hashes of 199 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+Computing hashes of 193 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+Computing hashes of 192 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+<suppressed ~48 debug messages>
+Removed a total of 16 cells.
+
+6.6. Executing OPT_DFF pass (perform DFF optimizations).
+Adding SRST signal on $procdff$512 ($dff) from module i2c_master_core (D = \sda_ff1, Q = \sda_sync, rval = 1'1).
+Adding SRST signal on $procdff$495 ($dff) from module i2c_master_core (D = $procmux$478_Y, Q = \rx_data, rval = 8'00000000).
+Adding EN signal on $auto$ff.cc:337:slice$542 ($sdff) from module i2c_master_core (D = \rx_shift, Q = \rx_data).
+Adding SRST signal on $procdff$496 ($dff) from module i2c_master_core (D = $procmux$403_Y, Q = \state, rval = 4'0000).
+Adding EN signal on $auto$ff.cc:337:slice$546 ($sdff) from module i2c_master_core (D = $procmux$403_Y, Q = \state).
+Adding SRST signal on $procdff$497 ($dff) from module i2c_master_core (D = $procmux$390_Y, Q = \presc_cnt, rval = 16'0000000000000000).
+Adding EN signal on $auto$ff.cc:337:slice$580 ($sdff) from module i2c_master_core (D = $procmux$388_Y, Q = \presc_cnt).
+Adding SRST signal on $procdff$498 ($dff) from module i2c_master_core (D = $procmux$379_Y, Q = \phase, rval = 2'00).
+Adding EN signal on $auto$ff.cc:337:slice$584 ($sdff) from module i2c_master_core (D = $add$i2c_master_core.v:110$26_Y, Q = \phase).
+Adding SRST signal on $procdff$499 ($dff) from module i2c_master_core (D = $procmux$360_Y, Q = \shift_reg, rval = 8'00000000).
+Adding EN signal on $auto$ff.cc:337:slice$592 ($sdff) from module i2c_master_core (D = $procmux$360_Y, Q = \shift_reg).
+Adding SRST signal on $procdff$500 ($dff) from module i2c_master_core (D = $procmux$331_Y, Q = \rx_shift, rval = 8'00000000).
+Adding EN signal on $auto$ff.cc:337:slice$610 ($sdff) from module i2c_master_core (D = $procmux$331_Y, Q = \rx_shift).
+Adding SRST signal on $procdff$501 ($dff) from module i2c_master_core (D = $procmux$295_Y, Q = \bit_cnt, rval = 3'000).
+Adding EN signal on $auto$ff.cc:337:slice$628 ($sdff) from module i2c_master_core (D = $procmux$295_Y, Q = \bit_cnt).
+Adding SRST signal on $procdff$502 ($dff) from module i2c_master_core (D = $procmux$280_Y, Q = \stop_after_read, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$640 ($sdff) from module i2c_master_core (D = \cmd_bits [1], Q = \stop_after_read).
+Adding SRST signal on $procdff$503 ($dff) from module i2c_master_core (D = $procmux$226_Y, Q = \ready, rval = 1'1).
+Adding EN signal on $auto$ff.cc:337:slice$648 ($sdff) from module i2c_master_core (D = $procmux$226_Y, Q = \ready).
+Adding SRST signal on $procdff$504 ($dff) from module i2c_master_core (D = $procmux$198_Y, Q = \bus_hold, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$670 ($sdff) from module i2c_master_core (D = $procmux$198_Y, Q = \bus_hold).
+Adding SRST signal on $procdff$505 ($dff) from module i2c_master_core (D = $procmux$166_Y, Q = \done, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$692 ($sdff) from module i2c_master_core (D = $procmux$166_Y, Q = \done).
+Adding SRST signal on $procdff$506 ($dff) from module i2c_master_core (D = $procmux$147_Y, Q = \ack_err, rval = 1'0).
+Adding EN signal on $auto$ff.cc:337:slice$718 ($sdff) from module i2c_master_core (D = $procmux$147_Y, Q = \ack_err).
+Adding SRST signal on $procdff$507 ($dff) from module i2c_master_core (D = $procmux$97_Y, Q = \scl_oe_n, rval = 1'1).
+Adding EN signal on $auto$ff.cc:337:slice$734 ($sdff) from module i2c_master_core (D = $procmux$97_Y, Q = \scl_oe_n).
+Adding SRST signal on $procdff$508 ($dff) from module i2c_master_core (D = $procmux$70_Y, Q = \sda_oe_n, rval = 1'1).
+Adding EN signal on $auto$ff.cc:337:slice$738 ($sdff) from module i2c_master_core (D = $procmux$70_Y, Q = \sda_oe_n).
+Adding SRST signal on $procdff$509 ($dff) from module i2c_master_core (D = $ternary$i2c_master_core.v:59$2_Y, Q = \scl_ff1, rval = 1'1).
+Adding SRST signal on $procdff$510 ($dff) from module i2c_master_core (D = \scl_ff1, Q = \scl_sync, rval = 1'1).
+Adding SRST signal on $procdff$511 ($dff) from module i2c_master_core (D = $ternary$i2c_master_core.v:60$4_Y, Q = \sda_ff1, rval = 1'1).
+
+6.7. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master_core..
+Removed 34 unused cells and 278 unused wires.
+<suppressed ~35 debug messages>
+
+6.8. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master_core.
+<suppressed ~9 debug messages>
+
+6.9. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.10. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~122 debug messages>
+
+6.11. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master_core.
+    New ctrl vector for $pmux cell $procmux$403: { $procmux$167_CMP $procmux$103_CMP $procmux$108_CMP $eq$i2c_master_core.v:104$22_Y $procmux$114_CMP $procmux$119_CMP $auto$opt_reduce.cc:137:opt_pmux$746 $eq$i2c_master_core.v:104$21_Y }
+    New ctrl vector for $pmux cell $procmux$97: { $procmux$167_CMP $auto$opt_reduce.cc:137:opt_pmux$748 $eq$i2c_master_core.v:104$22_Y $procmux$125_CMP $procmux$130_CMP $eq$i2c_master_core.v:104$21_Y }
+    New ctrl vector for $pmux cell $procmux$70: { $auto$opt_reduce.cc:137:opt_pmux$750 $procmux$119_CMP $auto$opt_reduce.cc:137:opt_pmux$536 $procmux$103_CMP $procmux$167_CMP }
+    New ctrl vector for $pmux cell $procmux$295: { $auto$opt_reduce.cc:137:opt_pmux$752 $eq$i2c_master_core.v:104$22_Y $eq$i2c_master_core.v:104$21_Y }
+  Optimizing cells in module \i2c_master_core.
+Performed a total of 4 changes.
+
+6.12. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master_core'.
+Computing hashes of 248 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+Computing hashes of 202 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+Computing hashes of 196 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+Computing hashes of 192 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+<suppressed ~168 debug messages>
+Removed a total of 56 cells.
+
+6.13. Executing OPT_DFF pass (perform DFF optimizations).
+Adding EN signal on $auto$ff.cc:337:slice$547 ($sdffe) from module i2c_master_core (D = $procmux$403_Y, Q = \state).
+Adding EN signal on $auto$ff.cc:337:slice$629 ($sdffe) from module i2c_master_core (D = $procmux$295_Y, Q = \bit_cnt).
+
+6.14. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master_core..
+Removed 0 unused cells and 56 unused wires.
+<suppressed ~1 debug messages>
+
+6.15. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master_core.
+
+6.16. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.17. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~126 debug messages>
+
+6.18. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master_core.
+    New input vector for $reduce_and cell $auto$opt_dff.cc:337:make_patterns_logic$759: { $auto$opt_dff.cc:319:make_patterns_logic$548 $auto$opt_dff.cc:319:make_patterns_logic$550 $auto$opt_dff.cc:319:make_patterns_logic$552 $auto$opt_dff.cc:319:make_patterns_logic$554 $auto$opt_dff.cc:319:make_patterns_logic$556 $auto$opt_dff.cc:319:make_patterns_logic$558 $auto$opt_dff.cc:319:make_patterns_logic$560 $auto$opt_dff.cc:319:make_patterns_logic$562 $auto$opt_dff.cc:319:make_patterns_logic$564 $auto$opt_dff.cc:319:make_patterns_logic$566 $auto$opt_dff.cc:319:make_patterns_logic$568 $auto$opt_dff.cc:319:make_patterns_logic$570 $auto$opt_dff.cc:319:make_patterns_logic$572 $auto$opt_dff.cc:319:make_patterns_logic$574 $auto$opt_dff.cc:319:make_patterns_logic$576 $auto$opt_dff.cc:319:make_patterns_logic$754 $auto$opt_dff.cc:319:make_patterns_logic$756 }
+    New input vector for $reduce_and cell $auto$opt_dff.cc:337:make_patterns_logic$768: { $auto$opt_dff.cc:319:make_patterns_logic$548 $auto$opt_dff.cc:319:make_patterns_logic$562 $auto$opt_dff.cc:319:make_patterns_logic$632 $auto$opt_dff.cc:319:make_patterns_logic$636 $auto$opt_dff.cc:319:make_patterns_logic$761 $auto$opt_dff.cc:319:make_patterns_logic$763 $auto$opt_dff.cc:319:make_patterns_logic$765 }
+  Optimizing cells in module \i2c_master_core.
+Performed a total of 2 changes.
+
+6.19. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master_core'.
+Computing hashes of 199 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+Removed a total of 0 cells.
+
+6.20. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.21. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master_core..
+Removed 2 unused cells and 2 unused wires.
+<suppressed ~3 debug messages>
+
+6.22. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master_core.
+
+6.23. Rerunning OPT passes. (Maybe there is more to do..)
+
+6.24. Executing OPT_MUXTREE pass (detect dead branches in mux trees).
+Running muxtree optimizer on module \i2c_master_core..
+  Creating internal representation of mux trees.
+  Evaluating internal representation of mux trees.
+  Analyzing evaluation results.
+Removed 0 multiplexer ports.
+<suppressed ~126 debug messages>
+
+6.25. Executing OPT_REDUCE pass (consolidate $*mux and $reduce_* inputs).
+  Optimizing cells in module \i2c_master_core.
+Performed a total of 0 changes.
+
+6.26. Executing OPT_MERGE pass (detect identical cells).
+Finding identical cells in module `\i2c_master_core'.
+Computing hashes of 197 cells of `\i2c_master_core'.
+Finding duplicate cells in `\i2c_master_core'.
+Removed a total of 0 cells.
+
+6.27. Executing OPT_DFF pass (perform DFF optimizations).
+
+6.28. Executing OPT_CLEAN pass (remove unused cells and wires).
+Finding unused cells or wires in module \i2c_master_core..
+
+6.29. Executing OPT_EXPR pass (perform const folding).
+Optimizing module i2c_master_core.
+
+6.30. Finished fast OPT passes. (There is nothing left to do.)
+
+7. Executing JSON backend.
+
+Warnings: 1 unique messages, 2 total
+End of script. Logfile hash: 36d0581127, time: 0.05s, user: 0.05s, system: 0.01s, MEM: 19.31 MB peak
+Yosys 0.67+92 (git sha1 30fe16c7f-dirty, Release, Clang /usr/bin/clang++ 18.1.8)
+Time spent: 22% 4x read_verilog (0 sec), 17% 6x opt_expr (0 sec), ...
+/usr/local/lib/node_modules/netlistsvg/bin/netlistsvg.js:55
+            throw Error(JSON.stringify(ajv.errors, null, 2));
+            ^
+
+Error: [
+  {
+    "keyword": "enum",
+    "dataPath": "/modules/i2c_master_core/ports/scl/direction",
+    "schemaPath": "#/properties/modules/additionalProperties/properties/ports/additionalProperties/properties/direction/enum",
+    "params": {
+      "allowedValues": [
+        "input",
+        "output"
+      ]
+    },
+    "message": "should be equal to one of the allowed values"
+  },
+  {
+    "keyword": "enum",
+    "dataPath": "/modules/i2c_master_core/ports/sda/direction",
+    "schemaPath": "#/properties/modules/additionalProperties/properties/ports/additionalProperties/properties/direction/enum",
+    "params": {
+      "allowedValues": [
+        "input",
+        "output"
+      ]
+    },
+    "message": "should be equal to one of the allowed values"
+  },
+  {
+    "keyword": "type",
+    "dataPath": "/modules/i2c_master_core/cells/$ternary$i2c_master_core.v:59$2/connections/B/0",
+    "schemaPath": "#/properties/modules/additionalProperties/properties/cells/additionalProperties/properties/connections/additionalProperties/items/oneOf/0/type",
+    "params": {
+      "type": "number"
+    },
+    "message": "should be number"
+  },
+  {
+    "keyword": "enum",
+    "dataPath": "/modules/i2c_master_core/cells/$ternary$i2c_master_core.v:59$2/connections/B/0",
+    "schemaPath": "#/properties/modules/additionalProperties/properties/cells/additionalProperties/properties/connections/additionalProperties/items/oneOf/1/enum",
+    "params": {
+      "allowedValues": [
+        "0",
+        "1",
+        "x"
+      ]
+    },
+    "message": "should be equal to one of the allowed values"
+  },
+  {
+    "keyword": "oneOf",
+    "dataPath": "/modules/i2c_master_core/cells/$ternary$i2c_master_core.v:59$2/connections/B/0",
+    "schemaPath": "#/properties/modules/additionalProperties/properties/cells/additionalProperties/properties/connections/additionalProperties/items/oneOf",
+    "params": {
+      "passingSchemas": null
+    },
+    "message": "should match exactly one schema in oneOf"
+  },
+  {
+    "keyword": "type",
+    "dataPath": "/modules/i2c_master_core/cells/$ternary$i2c_master_core.v:60$4/connections/B/0",
+    "schemaPath": "#/properties/modules/additionalProperties/properties/cells/additionalProperties/properties/connections/additionalProperties/items/oneOf/0/type",
+    "params": {
+      "type": "number"
+    },
+    "message": "should be number"
+  },
+  {
+    "keyword": "enum",
+    "dataPath": "/modules/i2c_master_core/cells/$ternary$i2c_master_core.v:60$4/connections/B/0",
+    "schemaPath": "#/properties/modules/additionalProperties/properties/cells/additionalProperties/properties/connections/additionalProperties/items/oneOf/1/enum",
+    "params": {
+      "allowedValues": [
+        "0",
+        "1",
+        "x"
+      ]
+    },
+    "message": "should be equal to one of the allowed values"
+  },
+  {
+    "keyword": "oneOf",
+    "dataPath": "/modules/i2c_master_core/cells/$ternary$i2c_master_core.v:60$4/connections/B/0",
+    "schemaPath": "#/properties/modules/additionalProperties/properties/cells/additionalProperties/properties/connections/additionalProperties/items/oneOf",
+    "params": {
+      "passingSchemas": null
+    },
+    "message": "should match exactly one schema in oneOf"
+  }
+]
+    at /usr/local/lib/node_modules/netlistsvg/bin/netlistsvg.js:55:19
+    at /usr/local/lib/node_modules/netlistsvg/bin/netlistsvg.js:41:17
+    at FSReqCallback.readFileAfterClose [as oncomplete] (node:internal/fs/read/context:96:3)
+
+Node.js v24.21.0
+make: *** [Makefile:36: svg] Error 1
