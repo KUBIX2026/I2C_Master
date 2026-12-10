@@ -256,25 +256,25 @@ Diagrama de estados del controlador I²C Master
 
 **Nota sobre la implementación RTL:** En el modelo conceptual de la figura, la condición de *Repeated START* se representa reutilizando el estado `START` al retornar desde `HOLD` mediante `cmd_start`. En la síntesis del módulo `i2c_master_core.v`, este comportamiento se implementa desdoblando dicho camino en un noveno estado dedicado (`ST_REP_START`) para gestionar de forma independiente los niveles iniciales de las líneas antes de transmitir la nueva dirección del esclavo.
 
-### 2.2. ¿Cómo se guarda el *Score*? (Secuencia de Escritura en EEPROM)
+2.2. ¿Cómo se guarda el *Score*? (Secuencia de Escritura en EEPROM)
 Cuando la partida termina, el firmware en C invoca al driver `hwi2c.c` para ejecutar una transacción de escritura (*Byte Write* o *Page Write*) hacia la memoria EEPROM (`0x50`):
 
 <img width="941" height="619" alt="Secuencia de escritura I2C EEPROM" src="https://github.com/user-attachments/assets/e30e214b-daa8-4b7f-8897-281087a25e0b" />
 
-1. **Disparo `START` y Direccionamiento:** La CPU escribe en `I2C_CTRL` la dirección del esclavo (`SLAVE_ADDR = 0x50`), el bit de escritura (`RW = 0`) y activa `CMD_START = 1`.
-2. **Envío de Dirección de Memoria Interna:** Una vez el núcleo entra en `BUS_HOLD` (`I2C_STATUS[1] = 1`), el firmware escribe en `I2C_DATA` la dirección de celda interna de la EEPROM donde se alojará el puntaje y activa `CMD_WRITE = 1` en `I2C_CTRL`, esperando `DONE = 1`.
-3. **Envío de Bytes del Puntaje (*Byte Write* vs. *Page Write*):** El procesador envía secuencialmente los bytes que componen la variable del *Score* (ej. 2 o 4 bytes) depositándolos en `I2C_DATA`. Mientras que en modo *Byte Write* se escribe un byte por transacción (requiriendo enviar su dirección interna cada vez), en modo *Page Write* el maestro no envía `STOP` tras el primer dato: mientras la EEPROM responda `ACK`, puede escribir múltiples bytes consecutivos en una sola ráfaga (hasta el límite de página de 8 o 16 bytes según el modelo).
-4. **Condición `STOP` y Espera de Grabación:** Al finalizar los bytes, el firmware ordena `CMD_STOP = 1` en `I2C_CTRL`. Tras emitirse el `STOP`, el software aguarda el tiempo de ciclo interno de escritura no volátil de la EEPROM ($t_{WR} \le 5\text{ ms}$).
+1. Disparo `START` y Direccionamiento: La CPU escribe en `I2C_CTRL` la dirección del esclavo (`SLAVE_ADDR = 0x50`), el bit de escritura (`RW = 0`) y activa `CMD_START = 1`.
+2. Envío de Dirección de Memoria Interna: Una vez el núcleo entra en `BUS_HOLD` (`I2C_STATUS[1] = 1`), el firmware escribe en `I2C_DATA` la dirección de celda interna de la EEPROM donde se alojará el puntaje y activa `CMD_WRITE = 1` en `I2C_CTRL`, esperando `DONE = 1`.
+3. Envío de Bytes del Puntaje (*Byte Write* vs. *Page Write*): El procesador envía secuencialmente los bytes que componen la variable del *Score* (ej. 2 o 4 bytes) depositándolos en `I2C_DATA`. Mientras que en modo *Byte Write* se escribe un byte por transacción (requiriendo enviar su dirección interna cada vez), en modo *Page Write* el maestro no envía `STOP` tras el primer dato: mientras la EEPROM responda `ACK`, puede escribir múltiples bytes consecutivos en una sola ráfaga (hasta el límite de página de 8 o 16 bytes según el modelo).
+4. Condición `STOP` y Espera de Grabación: Al finalizar los bytes, el firmware ordena `CMD_STOP = 1` en `I2C_CTRL`. Tras emitirse el `STOP`, el software aguarda el tiempo de ciclo interno de escritura no volátil de la EEPROM ($t_{WR} \le 5\text{ ms}$).
 
-### 2.3. ¿Cómo se recupera el *Score* para mostrarlo en pantalla?
-Para desplegar la tabla de mejores puntajes en la interfaz gráfica, el procesador recupera los datos mediante una **Transacción Combinada con `Repeated START`**:
+2.3. ¿Cómo se recupera el *Score* para mostrarlo en pantalla?
+Para desplegar la tabla de mejores puntajes en la interfaz gráfica, el procesador recupera los datos mediante una Transacción Combinada con `Repeated START`:
 
 <img width="914" height="565" alt="Secuencia de lectura I2C EEPROM" src="https://github.com/user-attachments/assets/2a257fa0-b007-4cfc-ab24-818758ddbf05" />
 
-1. **Fase de Apuntamiento (*Dummy Write*):** El maestro emite `START`, direcciona la EEPROM (`0x50`) en modo escritura (`RW = 0`) y envía el byte de dirección interna donde inicia el puntaje guardado, cargando así el puntero de direcciones del chip sin escribir datos.
-2. **Cambio de Modo (`Repeated START`):** Sin liberar el bus (`BUS_HOLD = 1`), el maestro activa `CMD_START = 1` con `RW = 1` (Lectura) para generar un `Repeated START` y reenviar la dirección `0x50`. A partir de este punto, el maestro puede realizar una **lectura aleatoria** (leer 1 byte específico) o una **lectura secuencial** (leer bytes consecutivos aprovechando el autoincremento interno de la EEPROM).
-3. **Lectura de Datos y *Master NACK*:** Por cada byte a leer, el firmware activa `CMD_READ = 1` en `I2C_CTRL`; para el último byte solicitado activa además `NACK_LAST = 1` para indicar a la EEPROM que finalice el envío. El dato recibido se lee desde `I2C_DATA[7:0]` y finalmente se emite `CMD_STOP = 1`.
-4. **Despliegue en Pantalla:** La CPU reconstruye el valor del *Score* leído desde `I2C_DATA` y lo envía al controlador gráfico del SoC para renderizarlo en pantalla.
+1. Fase de Apuntamiento (*Dummy Write*): El maestro emite `START`, direcciona la EEPROM (`0x50`) en modo escritura (`RW = 0`) y envía el byte de dirección interna donde inicia el puntaje guardado, cargando así el puntero de direcciones del chip sin escribir datos.
+2. Cambio de Modo (`Repeated START`): Sin liberar el bus (`BUS_HOLD = 1`), el maestro activa `CMD_START = 1` con `RW = 1` (Lectura) para generar un `Repeated START` y reenviar la dirección `0x50`. A partir de este punto, el maestro puede realizar una lectura aleatoria (leer 1 byte específico) o una lectura secuencial (leer bytes consecutivos aprovechando el autoincremento interno de la EEPROM).
+3. Lectura de Datos y *Master NACK*: Por cada byte a leer, el firmware activa `CMD_READ = 1` en `I2C_CTRL`; para el último byte solicitado activa además `NACK_LAST = 1` para indicar a la EEPROM que finalice el envío. El dato recibido se lee desde `I2C_DATA[7:0]` y finalmente se emite `CMD_STOP = 1`.
+4. Despliegue en Pantalla: La CPU reconstruye el valor del *Score* leído desde `I2C_DATA` y lo envía al controlador gráfico del SoC para renderizarlo en pantalla.
 
 ---
 
