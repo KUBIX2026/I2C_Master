@@ -278,19 +278,19 @@ Para desplegar la tabla de mejores puntajes en la interfaz gráfica, el procesad
 
 ---
 
-## 3. Partición Hardware–Software y Análisis de Alternativas
+3. Partición Hardware–Software y Análisis de Alternativas
 
-### 3.1. Partición Hardware–Software (*HW/SW Partitioning*)
+3.1. Partición Hardware–Software (*HW/SW Partitioning*)
 | Subsistema | Responsabilidad Asignada | Justificación Técnica |
 | :--- | :--- | :--- |
 | **Hardware (RTL Verilog)**<br>`perip_i2c.v`, `peripheral_i2c.v`, `i2c_master_core.v` | Generación de reloj `SCL` y sub-fases $Q_0\text{–}Q_3$ (`q_tick`), serialización/deserialización *MSB-first* de 8 bits, muestreo y envío de `ACK`/`NACK`, máquina de estados FSM y control *Open-Drain*. | Requiere precisión determinista a nivel de microsegundos sin bloquear el ciclo de instrucciones de la CPU ni verse afectado por otras tareas del juego. |
 | **Software (Firmware C)**<br>`hwi2c.c` y aplicación principal | Configuración de `I2C_PRESCALER`, segmentación del *Score* en bytes, direccionamiento de celdas de la EEPROM, sondeo (*polling*) de `I2C_STATUS`, espera de $t_{WR}$ y renderizado en pantalla. | Otorga flexibilidad para reutilizar el mismo bloque IP con otros esclavos $I^2C$ o cambiar el formato de almacenamiento sin resintetizar la FPGA. |
 
-### 3.2. Análisis de Alternativas Arquitectónicas
-* **Periférico Hardware RTL (Elegida) vs. *Bit-Banging* por GPIO:** Descarga a la CPU de bucles bloqueantes de temporización por bit, garantizando márgenes temporales estrictos del estándar $I^2C$ mientras el procesador atiende los periféricos del videojuego.
-* **Diseño Síncrono con Sub-fases `q_tick` ($Q_0\text{–}Q_3$) (Elegida) vs. Relojes Derivados:** Todo el núcleo opera bajo un único dominio de reloj (`clk = 25 MHz`), evitando problemas de cruce de dominios (*CDC*) o *clock skew* en la FPGA y asegurando muestreo estable en el centro de `SCL`.
-* **Estado de Retención `ST_HOLD` Controlado por Firmware (Elegida) vs. Trama de Longitud Fija:** Permite encadenar escrituras multipágina (*Page Write*), ejecutar lecturas combinadas con `Repeated START` o abortar ante un `ACK_ERR` desde software, manteniendo el hardware compacto.
-* **Protocolo $I^2C$ de 2 Hilos (Elegida) vs. SPI:** Optimiza el uso de pines físicos en la FPGA a solo 2 líneas compartibles (`SDA`, `SCL`) e incorpora confirmación nativa por byte (`ACK`/`NACK`) para verificar la presencia y disponibilidad de la EEPROM.
+3.2. Análisis de Alternativas Arquitectónicas
+* Periférico Hardware RTL (Elegida) vs. *Bit-Banging* por GPIO:** Descarga a la CPU de bucles bloqueantes de temporización por bit, garantizando márgenes temporales estrictos del estándar $I^2C$ mientras el procesador atiende los periféricos del videojuego.
+* Diseño Síncrono con Sub-fases `q_tick` ($Q_0\text{–}Q_3$) (Elegida) vs. Relojes Derivados:** Todo el núcleo opera bajo un único dominio de reloj (`clk = 25 MHz`), evitando problemas de cruce de dominios (*CDC*) o *clock skew* en la FPGA y asegurando muestreo estable en el centro de `SCL`.
+* Estado de Retención `ST_HOLD` Controlado por Firmware (Elegida) vs. Trama de Longitud Fija:** Permite encadenar escrituras multipágina (*Page Write*), ejecutar lecturas combinadas con `Repeated START` o abortar ante un `ACK_ERR` desde software, manteniendo el hardware compacto.
+* Protocolo $I^2C$ de 2 Hilos (Elegida) vs. SPI:** Optimiza el uso de pines físicos en la FPGA a solo 2 líneas compartibles (`SDA`, `SCL`) e incorpora confirmación nativa por byte (`ACK`/`NACK`) para verificar la presencia y disponibilidad de la EEPROM.
 
 
 
