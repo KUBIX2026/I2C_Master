@@ -252,8 +252,9 @@ El siguiente diagrama presenta la estructura general de la máquina de estados y
 
 Diagrama de estados del controlador I²C Master
 
+<img width="709" height="390" alt="ASMdatapath-Página-6 drawio(1)" src="https://github.com/user-attachments/assets/e647870d-8d3e-419f-bb40-8837110b28d7" />
 
-<img width="2127" height="1170" alt="ASMdatapath-Página-6 (1)" src="https://github.com/user-attachments/assets/9470fa40-e102-4166-bba4-07bf892bbdda" />
+**Nota sobre la implementación RTL:** En el modelo conceptual de la figura, la condición de *Repeated START* se representa reutilizando el estado `START` al retornar desde `HOLD` mediante `cmd_start`. En la síntesis del módulo `i2c_master_core.v`, este comportamiento se implementa desdoblando dicho camino en un noveno estado dedicado (`ST_REP_START`) para gestionar de forma independiente los niveles iniciales de las líneas antes de transmitir la nueva dirección del esclavo.
 
 ### 2.2. ¿Cómo se guarda el *Score*? (Secuencia de Escritura en EEPROM)
 Cuando la partida termina, el firmware en C invoca al driver `hwi2c.c` para ejecutar una transacción de escritura (*Byte Write* o *Page Write*) hacia la memoria EEPROM (`0x50`):
