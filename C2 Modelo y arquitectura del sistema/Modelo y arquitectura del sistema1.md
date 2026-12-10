@@ -113,8 +113,8 @@ El proceso de escritura comienza cuando el controlador recibe la solicitud de in
 Después de verificar la respuesta ACK del esclavo, carga el byte de datos y realiza su transmisión. El controlador puede continuar enviando bytes mientras recibe nuevas solicitudes de escritura, mantener el bus ocupado o finalizar la comunicación mediante la condición STOP.
 
 *Diagrama ASMD de escritura*
+<img width="1591" height="1596" alt="ASMdatapath-I2C_escritura_ASM_datapath drawio" src="https://github.com/user-attachments/assets/9b742c1a-215c-4e9e-b4b4-436e26bb60be" />
 
-<img width="1591" height="1596" alt="ASMdatapath-I2C_escritura_ASM_datapath (1)" src="https://github.com/user-attachments/assets/15556227-f1af-4cc4-8a17-2d02e384d52b" />
 
 
 ### 1.5.2. Secuencia de lectura
@@ -125,8 +125,7 @@ Los bits recibidos se almacenan progresivamente en el registro de desplazamiento
 
 *Diagrama ASMD de lectura*
 
-<img width="1597" height="1957" alt="ASMdatapath-I2C_lectura_ASM_datapath (1)" src="https://github.com/user-attachments/assets/8125924e-7815-489f-9c2b-f845fc1faddf" />
-
+<img width="1597" height="1956" alt="ASMdatapath-I2C_lectura_ASM_datapath drawio" src="https://github.com/user-attachments/assets/6277662d-68df-4af1-a0f6-1d3bab7a8676" />
 
 ### 1.5.3. Señales de control y datos utilizadas en los diagramas
 
