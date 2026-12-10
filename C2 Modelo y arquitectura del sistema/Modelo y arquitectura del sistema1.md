@@ -255,6 +255,42 @@ Diagrama de estados del controlador I²C Master
 
 <img width="2127" height="1170" alt="ASMdatapath-Página-6 (1)" src="https://github.com/user-attachments/assets/9470fa40-e102-4166-bba4-07bf892bbdda" />
 
+### 2.2. ¿Cómo se guarda el *Score*? (Secuencia de Escritura en EEPROM)
+Cuando la partida termina, el firmware en C invoca al driver `hwi2c.c` para ejecutar una transacción de escritura (*Byte Write* o *Page Write*) hacia la memoria EEPROM (`0x50`):
+
+<img width="941" height="619" alt="Secuencia de escritura I2C EEPROM" src="https://github.com/user-attachments/assets/e30e214b-daa8-4b7f-8897-281087a25e0b" />
+
+1. **Disparo `START` y Direccionamiento:** La CPU escribe en `I2C_CTRL` la dirección del esclavo (`SLAVE_ADDR = 0x50`), el bit de escritura (`RW = 0`) y activa `CMD_START = 1`.
+2. **Envío de Dirección de Memoria Interna:** Una vez el núcleo entra en `BUS_HOLD` (`I2C_STATUS[1] = 1`), el firmware escribe en `I2C_DATA` la dirección de celda interna de la EEPROM donde se alojará el puntaje y activa `CMD_WRITE = 1` en `I2C_CTRL`, esperando `DONE = 1`.
+3. **Envío de Bytes del Puntaje (*Byte Write* vs. *Page Write*):** El procesador envía secuencialmente los bytes que componen la variable del *Score* (ej. 2 o 4 bytes) depositándolos en `I2C_DATA`. Mientras que en modo *Byte Write* se escribe un byte por transacción (requiriendo enviar su dirección interna cada vez), en modo *Page Write* el maestro no envía `STOP` tras el primer dato: mientras la EEPROM responda `ACK`, puede escribir múltiples bytes consecutivos en una sola ráfaga (hasta el límite de página de 8 o 16 bytes según el modelo).
+4. **Condición `STOP` y Espera de Grabación:** Al finalizar los bytes, el firmware ordena `CMD_STOP = 1` en `I2C_CTRL`. Tras emitirse el `STOP`, el software aguarda el tiempo de ciclo interno de escritura no volátil de la EEPROM ($t_{WR} \le 5\text{ ms}$).
+
+### 2.3. ¿Cómo se recupera el *Score* para mostrarlo en pantalla?
+Para desplegar la tabla de mejores puntajes en la interfaz gráfica, el procesador recupera los datos mediante una **Transacción Combinada con `Repeated START`**:
+
+<img width="914" height="565" alt="Secuencia de lectura I2C EEPROM" src="https://github.com/user-attachments/assets/2a257fa0-b007-4cfc-ab24-818758ddbf05" />
+
+1. **Fase de Apuntamiento (*Dummy Write*):** El maestro emite `START`, direcciona la EEPROM (`0x50`) en modo escritura (`RW = 0`) y envía el byte de dirección interna donde inicia el puntaje guardado, cargando así el puntero de direcciones del chip sin escribir datos.
+2. **Cambio de Modo (`Repeated START`):** Sin liberar el bus (`BUS_HOLD = 1`), el maestro activa `CMD_START = 1` con `RW = 1` (Lectura) para generar un `Repeated START` y reenviar la dirección `0x50`. A partir de este punto, el maestro puede realizar una **lectura aleatoria** (leer 1 byte específico) o una **lectura secuencial** (leer bytes consecutivos aprovechando el autoincremento interno de la EEPROM).
+3. **Lectura de Datos y *Master NACK*:** Por cada byte a leer, el firmware activa `CMD_READ = 1` en `I2C_CTRL`; para el último byte solicitado activa además `NACK_LAST = 1` para indicar a la EEPROM que finalice el envío. El dato recibido se lee desde `I2C_DATA[7:0]` y finalmente se emite `CMD_STOP = 1`.
+4. **Despliegue en Pantalla:** La CPU reconstruye el valor del *Score* leído desde `I2C_DATA` y lo envía al controlador gráfico del SoC para renderizarlo en pantalla.
+
+---
+
+## 3. Partición Hardware–Software y Análisis de Alternativas
+
+### 3.1. Partición Hardware–Software (*HW/SW Partitioning*)
+| Subsistema | Responsabilidad Asignada | Justificación Técnica |
+| :--- | :--- | :--- |
+| **Hardware (RTL Verilog)**<br>`perip_i2c.v`, `peripheral_i2c.v`, `i2c_master_core.v` | Generación de reloj `SCL` y sub-fases $Q_0\text{–}Q_3$ (`q_tick`), serialización/deserialización *MSB-first* de 8 bits, muestreo y envío de `ACK`/`NACK`, máquina de estados FSM y control *Open-Drain*. | Requiere precisión determinista a nivel de microsegundos sin bloquear el ciclo de instrucciones de la CPU ni verse afectado por otras tareas del juego. |
+| **Software (Firmware C)**<br>`hwi2c.c` y aplicación principal | Configuración de `I2C_PRESCALER`, segmentación del *Score* en bytes, direccionamiento de celdas de la EEPROM, sondeo (*polling*) de `I2C_STATUS`, espera de $t_{WR}$ y renderizado en pantalla. | Otorga flexibilidad para reutilizar el mismo bloque IP con otros esclavos $I^2C$ o cambiar el formato de almacenamiento sin resintetizar la FPGA. |
+
+### 3.2. Análisis de Alternativas Arquitectónicas
+* **Periférico Hardware RTL (Elegida) vs. *Bit-Banging* por GPIO:** Descarga a la CPU de bucles bloqueantes de temporización por bit, garantizando márgenes temporales estrictos del estándar $I^2C$ mientras el procesador atiende los periféricos del videojuego.
+* **Diseño Síncrono con Sub-fases `q_tick` ($Q_0\text{–}Q_3$) (Elegida) vs. Relojes Derivados:** Todo el núcleo opera bajo un único dominio de reloj (`clk = 25 MHz`), evitando problemas de cruce de dominios (*CDC*) o *clock skew* en la FPGA y asegurando muestreo estable en el centro de `SCL`.
+* **Estado de Retención `ST_HOLD` Controlado por Firmware (Elegida) vs. Trama de Longitud Fija:** Permite encadenar escrituras multipágina (*Page Write*), ejecutar lecturas combinadas con `Repeated START` o abortar ante un `ACK_ERR` desde software, manteniendo el hardware compacto.
+* **Protocolo $I^2C$ de 2 Hilos (Elegida) vs. SPI:** Optimiza el uso de pines físicos en la FPGA a solo 2 líneas compartibles (`SDA`, `SCL`) e incorpora confirmación nativa por byte (`ACK`/`NACK`) para verificar la presencia y disponibilidad de la EEPROM.
+
 
 
 
