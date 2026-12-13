@@ -1,4 +1,4 @@
-# Diagramas Generales de la Consola (KUBIX)
+# Diagramas Protocolo I2C de la Consola (KUBIX)
 
 Este directorio almacena los diagramas generales de integración del sistema KUBIX (SoC FemtoRV32, mapa de memoria y flujo general de almacenamiento y visualización de puntajes).
 
