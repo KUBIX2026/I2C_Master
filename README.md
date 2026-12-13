@@ -3,33 +3,98 @@
 Controlador maestro **$I^2C$ (*Inter-Integrated Circuit*)** implementado en Verilog e integrado como periférico mapeado en memoria (MMIO) dentro del SoC **FemtoRV32** (`0x00460000` – `0x0046FFFF`). Su función principal es gestionar la lectura y escritura no volátil de puntajes altos (*High Scores*), configuraciones y estados de juego en una memoria **EEPROM** externa (`0x50`).
 
 ---
+# I2C Master
 
-## Estructura del Repositorio
+**KUBIX2026 · Periférico I9**
 
-```text
-├── .github/ISSUE_TEMPLATE/tarea.yml      # Plantilla de issues del proyecto
-├── planificacion/README.md               # Planificación y seguimiento (GitHub Projects)
-├── diagramas/                            # Diagramas generales de la consola (KUBIX)
-├── cores/i2c/
-│   ├── README.md                         # Especificación del periférico, CSR, errores y criterios
-│   ├── diagramas/                        # Diagramas de flujo, bloques, FSM/ASMD y EEPROM
-│   ├── rtl/                              # Código RTL (perip_i2c, peripheral_i2c, i2c_master_core) y Makefile
-│   └── firmware/                         # Driver C bare-metal (i2c_regs.h, hwi2c.h, hwi2c.c)
-├── firmware/i2c_test/main.c              # Programa de prueba de integración con EEPROM
-├── demo_colorlight/I9_CRIUS_definitivo/  # Evidencia de síntesis y validación en hardware FPGA
-└── docs/GUIA_DE_ARCHIVOS.md              # Guía detallada de organización y migración de archivos
-```
+Selecciona una sección para encontrar los archivos del repositorio.
+
+## Índice
+
+| Sección | Contenido | Acceso |
+| :--- | :--- | :--- |
+| 01. Documentación | Especificaciones, restricciones y referencias | [Ver archivos](#01-documentación) |
+| 02. Diagramas | Modelo, arquitectura y diagramas del sistema | [Ver archivos](#02-diagramas) |
+| 03. Hardware | Código Verilog y Makefile | [Ver archivos](#03-hardware-rtl) |
+| 04. Firmware | Código C, cabeceras y ejemplo de uso | [Ver archivos](#04-firmware-en-c) |
+| 05. Demostración | Colorlight | [Ver archivos](#05-demostración) |
+| 06. Planificación | Organización del proyecto | [Ver archivos](#06-planificación) |
 
 ---
 
-## Resumen Técnico del Periférico (`cores/i2c`)
+## 01. Documentación
 
-- **Dirección Base en SoC:** `0x00460000` – `0x0046FFFF` (`cs[7]`).
-- **Registros CSR:**
-  - `0x00` (`I2C_CTRL`): Comandos `START`, `STOP`, `WRITE`, `READ`, `RW`, `SW_RST` y `SLAVE_ADDR[14:8]`.
-  - `0x04` (`I2C_STATUS`): Banderas `READY`, `BUS_HOLD`, `DONE` y `ACK_ERR`.
-  - `0x08` (`I2C_DATA`): Buffer de transmisión (`tx_data`) y recepción (`rx_data`).
-  - `0x0C` (`I2C_PRESCALER`): Divisor de reloj ($\text{reset} = 62 \rightarrow \approx 100\text{ kHz}$ @ $25\text{ MHz}$).
-- **Características de Hardware:** Salidas *Open-Drain* (`1'b0` / `1'bZ`), sincronizadores de entrada 2-FF, soporte de *Clock Stretching* y aborto automático con `STOP` ante `NACK`.
+[📁 Abrir carpeta `docs/`](docs/)
 
-Para detalles completos de registros, simulación y síntesis, consultar [`cores/i2c/README.md`](cores/i2c/README.md) y [`docs/GUIA_DE_ARCHIVOS.md`](docs/GUIA_DE_ARCHIVOS.md).
+- [Especificaciones y restricciones](docs/Especificaciones_y_restricciones.md)
+- [Guía de archivos](docs/GUIA_DE_ARCHIVOS.md)
+- [📁 Datasheets](docs/datasheets/)
+  - [I2C](docs/datasheets/I2C.md)
+  - [EEPROM](docs/datasheets/EEPROM.md)
+
+[↑ Volver al índice](#índice)
+
+## 02. Diagramas
+
+[📁 Abrir carpeta `diagramas/`](diagramas/)
+
+- [Índice de diagramas](diagramas/README.md)
+- [Modelo y arquitectura I2C](diagramas/Modelo_y_arquitectura_I2C.md)
+- [Diagrama de bloques I2C](diagramas/Diagrama_de_bloques_I2C.md)
+- [Almacenamiento y visualización de puntajes](diagramas/Almacenamiento_y_visualizacion_de_puntajes.md)
+
+[↑ Volver al índice](#índice)
+
+## 03. Hardware RTL
+
+[📁 Abrir carpeta `rtl/`](rtl/)
+
+- [Interfaz del periférico — `perip_i2c.v`](rtl/perip_i2c.v)
+- [Control del periférico — `peripheral_i2c.v`](rtl/peripheral_i2c.v)
+- [Núcleo I2C — `i2c_master_core.v`](rtl/i2c_master_core.v)
+- [Makefile](rtl/Makefile)
+
+[↑ Volver al índice](#índice)
+
+## 04. Firmware en C
+
+[📁 Abrir carpeta `firmware/`](firmware/)
+
+- [README del firmware](firmware/README.md)
+- Controlador I2C: [`hwi2c.c`](firmware/hwi2c.c) · [`hwi2c.h`](firmware/hwi2c.h)
+- Controlador EEPROM: [`i2c_eeprom.c`](firmware/i2c_eeprom.c) · [`i2c_eeprom.h`](firmware/i2c_eeprom.h)
+- [Mapa de registros — `i2c_regs.h`](firmware/i2c_regs.h)
+- [Ejemplo de uso — `i2c_eeprom_example.c`](firmware/i2c_eeprom_example.c)
+
+[↑ Volver al índice](#índice)
+
+## 05. Demostración
+
+[📁 Abrir carpeta `demo_colorlight/`](demo_colorlight/)
+
+- [README de I9_CRIUS_definitivo](demo_colorlight/I9_CRIUS_definitivo/README.md)
+
+[↑ Volver al índice](#índice)
+
+## 06. Planificación
+
+[📁 Abrir carpeta `planificacion/`](planificacion/)
+
+- [README de planificación](planificacion/README.md)
+
+[↑ Volver al índice](#índice)
+
+---
+
+<details>
+<summary>Otros archivos del repositorio</summary>
+
+- [Configuración de archivos ignorados — `.gitignore`](.gitignore)
+- [Plantilla de tareas](.github/ISSUE_TEMPLATE/tarea.yml)
+
+</details>
+
+[Inicio del repositorio](https://github.com/KUBIX2026/I2C_Master) · [Historial de commits](https://github.com/KUBIX2026/I2C_Master/commits/main/) · [Issues](https://github.com/KUBIX2026/I2C_Master/issues) · [Pull requests](https://github.com/KUBIX2026/I2C_Master/pulls)
+
+---
+
