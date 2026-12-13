@@ -84,15 +84,7 @@ Selecciona una sección para encontrar los archivos del repositorio.
 
 ---
 
-<details>
-<summary>Otros archivos del repositorio</summary>
 
-- [Configuración de archivos ignorados — `.gitignore`](.gitignore)
-- [Plantilla de tareas](.github/ISSUE_TEMPLATE/tarea.yml)
 
-</details>
 
-[Inicio del repositorio](https://github.com/KUBIX2026/I2C_Master) · [Historial de commits](https://github.com/KUBIX2026/I2C_Master/commits/main/) · [Issues](https://github.com/KUBIX2026/I2C_Master/issues) · [Pull requests](https://github.com/KUBIX2026/I2C_Master/pulls)
-
----
 
