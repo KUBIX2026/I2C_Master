@@ -45,16 +45,7 @@ Es decir, una operación aproximada de 100 kHz, que se contrasta con la medició
 | Medición | Osciloscopio, canales 1 y 2 | SDA y SCL en la EEPROM | Sondas conectadas donde llegan las líneas a la memoria |
 | Referencia | GND común | FPGA, EEPROM, adaptadores y osciloscopio | — |
 
-### 3.2 Configuración de la EEPROM
 
-| Parámetro | Valor |
-|---|---|
-| Alimentación (V<sub>CC</sub>) | `[completar]` V |
-| Pines `A2:A0` | `[completar]` → dirección de 7 bits `[0x50 si están a GND]` |
-| Pin `WP` | `[completar]` (debe estar a GND o libre para poder escribir) |
-| Resistencias *pull-up* en SDA y SCL | `[completar]` kΩ a `[completar]` V |
-
-> **Nota:** el Crius FTDI Tool debe operar con niveles lógicos compatibles con la FPGA (3.3 V); verificar la selección de tensión del adaptador antes de conectarlo.
 
 ### 3.3 Esquema de conexión
 
@@ -78,14 +69,13 @@ Es decir, una operación aproximada de 100 kHz, que se contrasta con la medició
                                                               pull-ups en SDA y SCL ◄────┘
 ```
 
-<!-- IMAGEN 1: Fotografía general del montaje (Colorlight, FT232RL, Crius, EEPROM, osciloscopio) -->
-![Montaje general de la prueba I9](imagenes/01_montaje_general.jpg)
-*Figura 1. Montaje general de la prueba de integración I9.*
+### 5.2 conección de los elementos del montaje
 
-<!-- IMAGEN 2: Detalle del cableado entre J1 de la Colorlight y la EEPROM -->
-![Detalle de conexiones en J1 y EEPROM](imagenes/02_conexiones_j1_eeprom.jpg)
-*Figura 2. Conexiones de SDA y SCL desde `J1` hacia la EEPROM, y derivación de SDA hacia el Crius FTDI Tool.*
+<img width="1178" height="661" alt="image" src="https://github.com/user-attachments/assets/b66c13e0-5883-47a9-8a2a-aa01efe2f391" />
 
+<img width="1178" height="652" alt="image" src="https://github.com/user-attachments/assets/cdfef2f6-f1ed-4602-8ab7-f98d1ecedc10" />
+
+![Montaje para la prueba: Colorligth, FT232RL, Crius FTDI TOOL, EEPROM FT24C236A]
 ---
 
 ## 4. Instrumentación de verificación
@@ -114,7 +104,6 @@ El monitoreo con el Crius es independiente del camino de comandos: confirma que 
 6. Comparar el dato leído con el dato escrito y revisar, en las tres vías de observación, la actividad del bus.
 
 
-
 ---
 
 ## 6. Resultados
@@ -126,41 +115,34 @@ El monitoreo con el Crius es independiente del camino de comandos: confirma que 
 <img width="654" height="476" alt="Captura de pantalla de 2026-12-11 15-44-05" src="https://github.com/user-attachments/assets/04afffbf-57c2-4856-846c-b0da5bc8f22a" />
 
 
-![Terminal de comandos: escritura y lectura](imagenes/03_terminal_comandos.png)
+![Terminal de comandos: escritura y lectura]
 *Figura 3. Comandos de escritura y lectura enviados por el FT232RL y respuesta obtenida.*
 
 ### 6.2 Terminal de monitoreo (Crius FTDI Tool)
 
 <img width="654" height="476" alt="Captura de pantalla de 2026-12-11 15-44-50" src="https://github.com/user-attachments/assets/9d48e671-43af-4cd6-a249-b1615b81ebc1" />
 
-![Terminal de monitoreo de SDA](imagenes/04_terminal_monitoreo_sda.png)
+<img width="958" height="642" alt="image" src="https://github.com/user-attachments/assets/59fd823d-42f2-40d8-b122-e5930f447d19" />
+
+
+![Terminal de monitoreo de SDA]
 *Figura 4. Registro de los cambios de nivel de la línea SDA durante la transacción.*
 
 ### 6.3 Osciloscopio
 
 <img width="1600" height="1200" alt="image" src="https://github.com/user-attachments/assets/4b700598-93a0-4bdc-bf4d-8010bbc0bb8b" />
 
-![Osciloscopio: transacción de escritura](imagenes/05_osciloscopio_escritura.png)
+![Osciloscopio: transacción de I2C a EEPROM]
 *Figura 5. SDA y SCL durante la transacción a la EEPROM.*
 
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/f86d9a04-f24b-4853-a358-08f157dbb603" />
 <img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/0a5115db-929d-432e-9bef-705c116024a4" />
 
 
-![Osciloscopio: transacción de lectura](imagenes/06_osciloscopio_lectura.png)
+![Osciloscopio: transacción de lectura]
 *Figura 6. SDA y SCL durante una trama de comunicacón con la EEPROM.*
 
-| Medición | Valor medido | Valor esperado |
-|---|---|---|
-| Frecuencia de SCL | `[completar]` kHz | ≈ 99.2 kHz |
-| Nivel alto del bus | `[completar]` V | `[V de pull-up]` |
-| Nivel bajo del bus | `[completar]` V | ≤ 0.4 V (V<sub>OL</sub> de la EEPROM) |
 
-### 6.4 Conclusión de la prueba
-
-`[completar: resultado de la prueba I9 y observaciones]`
-
----
 
 ## 7. Trazabilidad de artefactos
 
