@@ -144,37 +144,24 @@ El monitoreo con el Crius es independiente del camino de comandos: confirma que 
 
 
 
-## 7. Trazabilidad de artefactos
-
-| Artefacto | Estado / dato |
+## 7. Descripción de los archivos
+ 
+### 7.1 Raíz de `I9_CRIUS_definitivo/`
+ 
+| Archivo | Función |
 |---|---|
-| Bitstream utilizado | `[nombre del archivo]` |
-| SHA-256 del bitstream | `[completar]` |
-| Herramienta de síntesis y versión | `[completar]` |
-| Restricciones de pines (`.lpf`) | `[completar]`; confirmar que `J1.5`, `J1.6` y `J1.1` coincidan con los pines de FPGA asignados a SDA, SCL y al monitor |
-| Fecha de generación | `[completar]` |
-
-Estructura esperada de la carpeta:
-
-```text
-demo_colorlight/
-├── README.md
-└── I9_CRIUS_definitivo/
-    ├── top.v · i9_system.v · top.lpf · build.sh
-    ├── i2c_master_core.v · peripheral_i2c.v · perip_i2c.v
-    ├── firmware/
-    ├── host/
-    ├── bitstream/
-    └── evidencias/   (capturas de las secciones 3 y 6)
-```
-
----
+| `README.md` | Instrucciones originales de compilación, conexión y operación |
+| `build.sh` | Construye todo: verifica hashes, compila el firmware, simula, sintetiza, ejecuta P&R y genera el bitstream; **no programa** la FPGA |
+| `program_flash.sh` | Programa `top_i9.bit` en la flash con verificación (`openFPGALoader`, FT232RL); exige `BUILD_OK` y comprueba los hashes antes |
+| `ORIGINAL.sha256` | SHA-256 de los archivos heredados (maestro I²C, UART, CPU, BRAM y driver) |
+| `monitor_uart.log` | Evidencia: traza UART capturada durante la prueba |
 
 ## 8. Relación con el resto del repositorio
-
+ 
 - [`../README.md`](../README.md): descripción general del periférico y criterios del proyecto.
 - [`../rtl/README.md`](../rtl/README.md): implementación Verilog.
 - [`../firmware/README.md`](../firmware/README.md): driver C y operaciones sobre la EEPROM.
 - [`../docs/Especificaciones_y_restricciones.md`](../docs/Especificaciones_y_restricciones.md): interfaces, mapa MMIO y restricciones.
 - [`../diagramas/Modelo_y_arquitectura_I2C.md`](../diagramas/Modelo_y_arquitectura_I2C.md): modelo y arquitectura del controlador.
 - [`../diagramas/Almacenamiento_y_visualizacion_de_puntajes.md`](../diagramas/Almacenamiento_y_visualizacion_de_puntajes.md): almacenamiento de puntajes en la EEPROM.
+ 
