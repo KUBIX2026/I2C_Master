@@ -78,20 +78,20 @@ La conexión del adaptador USB-UART debe cruzar TX y RX (TX del adaptador hacia 
 
 El ZIP recibido no contiene `host/control.py`, por lo que no es posible confirmar desde el código el puerto serie, el *baud rate*, el formato de mensajes ni el uso concreto del FT232RL rojo.
 
-## 5. Conexión de la EEPROM AT24C256
+## 5. Conexión de la EEPROM AT24C256A
 
 El periférico implementa las líneas I²C como señales **Open-Drain**: el maestro puede llevar SDA/SCL a nivel bajo o liberar la línea (`Z`); no debe forzar activamente el nivel alto. El nivel alto se obtiene mediante resistencias pull-up.
 
 | Señal | Pin FPGA | Conexión |
 |---|---:|---|
-| SDA | E3 | Línea de datos de la AT24C256. |
-| SCL | D3 | Línea de reloj de la AT24C256. |
+| SDA | E3 | Línea de datos de la AT24C256A. |
+| SCL | D3 | Línea de reloj de la AT24C256A. |
 | GND | GND común | Referencia eléctrica compartida. |
 | VCC | Según especificación del componente y montaje | Alimentación de la EEPROM. |
 
 ### Requisitos de conexión que deben verificarse en el montaje
 
-1. Alimentación de la AT24C256 dentro del rango permitido por la hoja de datos del componente utilizado.
+1. Alimentación de la AT24C256A dentro del rango permitido por la hoja de datos del componente utilizado.
 2. Resistencias pull-up en SDA y SCL, conectadas a una tensión compatible con la FPGA y la EEPROM.
 3. GND común entre la FPGA y la memoria.
 4. Pines de dirección del dispositivo conectados de forma definida.
