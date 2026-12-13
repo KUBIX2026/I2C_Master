@@ -113,12 +113,7 @@ El monitoreo con el Crius es independiente del camino de comandos: confirma que 
 5. Leer la misma dirección mediante un comando de lectura.
 6. Comparar el dato leído con el dato escrito y revisar, en las tres vías de observación, la actividad del bus.
 
-### 5.2 Datos de la prueba
 
-| Dirección interna | Dato escrito | Dato leído | Coincide |
-|---|---|---|---|
-| `[completar]` | `[completar]` | `[completar]` | `[sí / no]` |
-| `[completar]` | `[completar]` | `[completar]` | `[sí / no]` |
 
 ---
 
@@ -126,25 +121,34 @@ El monitoreo con el Crius es independiente del camino de comandos: confirma que 
 
 ### 6.1 Terminal de comandos
 
-<!-- IMAGEN 3: Captura de la terminal de comandos con la escritura y la lectura -->
+<img width="1366" height="728" alt="Captura de pantalla de 2026-12-11 15-49-22 (1)" src="https://github.com/user-attachments/assets/d6a15874-0dc5-41b6-b18b-ba34a1c9855c" />
+
+<img width="654" height="476" alt="Captura de pantalla de 2026-12-11 15-44-05" src="https://github.com/user-attachments/assets/04afffbf-57c2-4856-846c-b0da5bc8f22a" />
+
+
 ![Terminal de comandos: escritura y lectura](imagenes/03_terminal_comandos.png)
 *Figura 3. Comandos de escritura y lectura enviados por el FT232RL y respuesta obtenida.*
 
 ### 6.2 Terminal de monitoreo (Crius FTDI Tool)
 
-<!-- IMAGEN 4: Captura de la terminal de monitoreo con los cambios de nivel de SDA -->
+<img width="654" height="476" alt="Captura de pantalla de 2026-12-11 15-44-50" src="https://github.com/user-attachments/assets/9d48e671-43af-4cd6-a249-b1615b81ebc1" />
+
 ![Terminal de monitoreo de SDA](imagenes/04_terminal_monitoreo_sda.png)
 *Figura 4. Registro de los cambios de nivel de la línea SDA durante la transacción.*
 
 ### 6.3 Osciloscopio
 
-<!-- IMAGEN 5: Captura del osciloscopio durante la escritura (SDA y SCL) -->
-![Osciloscopio: transacción de escritura](imagenes/05_osciloscopio_escritura.png)
-*Figura 5. SDA y SCL durante la escritura en la EEPROM.*
+<img width="1600" height="1200" alt="image" src="https://github.com/user-attachments/assets/4b700598-93a0-4bdc-bf4d-8010bbc0bb8b" />
 
-<!-- IMAGEN 6: Captura del osciloscopio durante la lectura (SDA y SCL) -->
+![Osciloscopio: transacción de escritura](imagenes/05_osciloscopio_escritura.png)
+*Figura 5. SDA y SCL durante la transacción a la EEPROM.*
+
+<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/f86d9a04-f24b-4853-a358-08f157dbb603" />
+<img width="1280" height="720" alt="image" src="https://github.com/user-attachments/assets/0a5115db-929d-432e-9bef-705c116024a4" />
+
+
 ![Osciloscopio: transacción de lectura](imagenes/06_osciloscopio_lectura.png)
-*Figura 6. SDA y SCL durante la lectura de la EEPROM.*
+*Figura 6. SDA y SCL durante una trama de comunicacón con la EEPROM.*
 
 | Medición | Valor medido | Valor esperado |
 |---|---|---|
