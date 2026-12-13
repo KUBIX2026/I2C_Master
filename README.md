@@ -3,9 +3,7 @@
 Controlador maestro **$I^2C$ (*Inter-Integrated Circuit*)** implementado en Verilog e integrado como periférico mapeado en memoria (MMIO) dentro del SoC **FemtoRV32** (`0x00460000` – `0x0046FFFF`). Su función principal es gestionar la lectura y escritura no volátil de puntajes altos (*High Scores*), configuraciones y estados de juego en una memoria **EEPROM** externa (`0x50`).
 
 ---
-# I2C Master
 
-**KUBIX2026 · Periférico I9**
 
 Selecciona una sección para encontrar los archivos del repositorio.
 
