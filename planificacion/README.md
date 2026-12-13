@@ -1,11 +1,11 @@
 # Planificación del proyecto — Digital 1 (Subgrupo I²C Master & EEPROM)
 
-El grupo de trabajo esta conformado por:
+## El grupo de trabajo esta conformado por:
 
-Elkin Arley Herrera Herrera: https://github.com/eherrerah-sudo/Elkin-Herrera-
-Samuel Mauricio Zambrano Rodriguez: https://githttps://github.com/mecatronizhub.com/mecatroniz
-Juan Felipe Prado Gordillo: https://githttps://github.com/mecatronizhub.com/mecatroniz
-Gabriel Camilo Roa:
+-Elkin Arley Herrera Herrera: https://github.com/eherrerah-sudo/Elkin-Herrera-
+-Samuel Mauricio Zambrano Rodriguez: https://githttps://github.com/mecatronizhub.com/mecatroniz
+-Juan Felipe Prado Gordillo: https://githttps://github.com/mecatronizhub.com/mecatroniz
+-Gabriel Camilo Roa: https://github.com/rbgabriel72
 
 ## Herramienta y flujo de trabajo
 
