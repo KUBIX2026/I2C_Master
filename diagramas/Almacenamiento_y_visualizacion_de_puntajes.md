@@ -16,8 +16,6 @@ Esta sección describe las **especificaciones de la memoria EEPROM externa** emp
 6. [Modos de operación](#6-modos-de-operación)
 7. [Estados de operación del dispositivo](#7-estados-de-operación-del-dispositivo)
 8. [Especificaciones eléctricas y de temporización](#8-especificaciones-eléctricas-y-de-temporización)
-9. [Encapsulados y referencias de pedido](#9-encapsulados-y-referencias-de-pedido)
-10. [Aplicación al almacenamiento de puntajes](#10-aplicación-al-almacenamiento-de-puntajes)
 
 ---
 
