@@ -39,7 +39,7 @@ Este documento centraliza la planificación, asignación de responsables, depend
 | **T-14** | Sintetización y organización código Verilog | Samuel | Semana 9 | Semana 12 | T-05, T-10, T-11 | Terminada | Ver en `/rtl/` |
 | **T-15** | Verificación, pruebas y depuración | Elkin / Samuel | Semana 11 | Semana 12 | T-14 | Terminada | Ver en `/tb/` |
 | **T-16** | Integración hardware-software | Samuel | Semana 14 | Semana 14 | T-05, T-15 | Terminada | `/sw/`  |
-| **T-17** | Integración y funcionamiento del sistema | Equipo | Semana 14 | Semana 14 | T-15, T-16 | Terminada | `/docs/` *(Pendiente PR)* |
+| **T-17** | Integración y funcionamiento del sistema | Equipo | Semana 14 | Semana 14 | T-15, T-16 | Terminada | `/docs/`|
 | **T-18** | Organización y documentación en GitHub | Equipo | Semana 3 | Semana 14 | Ninguna | Terminada | `README.md` y ramas |
 
 ---
