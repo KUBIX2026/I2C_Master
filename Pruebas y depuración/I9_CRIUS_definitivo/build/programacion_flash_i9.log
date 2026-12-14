@@ -1,29 +1,0 @@
-write to flash
-Jtag frequency : requested 3000000Hz -> real 3000000Hz
-ret 0
-Open file DONE
-Parse file b3bdffff
-DONE
-Enable configuration: DONE
-SRAM erase: DONE
-JEDEC ID: 0xc84016
-Detected: GigaDevice GD25Q32C 64 sectors size: 32Mb
-00000000 00000000 00000000 00
-start addr: 00000000, end_addr: 00030000
-Erasing: [==================================================] 100.00%
-
-Done
-Writing: [=========                                         ] 17.88%
-Writing: [=====================                             ] 40.05%
-Writing: [===============================                   ] 61.50%
-Writing: [==========================================        ] 82.95%
-Writing: [==================================================] 100.00%
-
-Done
-Verifying write (May take time)
-Reading: [                                                  ] 0.00%
-Reading: [=======================                           ] 45.77%
-Reading: [==================================================] 100.00%
-
-Done
-Refresh: DONE
