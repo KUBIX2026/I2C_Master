@@ -2,7 +2,7 @@
 # Ubicación: rtl/Makefile. Ejecutar desde la raíz: make -C rtl <objetivo>.
 SHELL := /bin/bash
 .DEFAULT_GOAL := help
-TEST_DIR ?= ../Pruebas y depuración/Testbench
+TEST_DIR ?= ../Pruebas y depuración/Testbench/Testbenches_KUBIX
 GTKWAVE ?= gtkwave
 
 .PHONY: help verify test core csr wrapper cpu firmware cpu-rebuild wave wave-core wave-csr wave-wrapper
