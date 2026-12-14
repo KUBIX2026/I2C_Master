@@ -1,0 +1,53 @@
+[*] GTKWave Analyzer save file
+[dumpfile] "build/kubix_i2c.vcd"
+[timestart] 0
+[size] 1450 850
+@28
+kubix_i2c_tb.scl
+kubix_i2c_tb.sda
+kubix_i2c_tb.resetn
+@22
+kubix_i2c_tb.test_step[31:0]
+kubix_i2c_tb.result_signature[31:0]
+kubix_i2c_tb.result_code[31:0]
+kubix_i2c_tb.cpu.PC[23:0]
+kubix_i2c_tb.mem_addr[31:0]
+kubix_i2c_tb.cs[10:0]
+kubix_i2c_tb.mem_wdata[31:0]
+kubix_i2c_tb.mem_rdata[31:0]
+@28
+kubix_i2c_tb.rd
+kubix_i2c_tb.wr
+kubix_i2c_tb.dut.valid_read
+kubix_i2c_tb.dut.valid_write
+kubix_i2c_tb.dut.u_peripheral.cmd_strobe
+@22
+kubix_i2c_tb.dut.u_peripheral.cmd_bits[5:0]
+kubix_i2c_tb.dut.u_peripheral.slave_addr[6:0]
+kubix_i2c_tb.dut.u_peripheral.tx_data[7:0]
+kubix_i2c_tb.dut.u_peripheral.rx_data[7:0]
+kubix_i2c_tb.dut.u_peripheral.prescaler[15:0]
+kubix_i2c_tb.dut.u_peripheral.status[3:0]
+kubix_i2c_tb.dut.u_peripheral.u_core.state[3:0]
+kubix_i2c_tb.dut.u_peripheral.u_core.phase[1:0]
+kubix_i2c_tb.dut.u_peripheral.u_core.bit_cnt[2:0]
+@28
+kubix_i2c_tb.dut.u_peripheral.u_core.tick_4x
+kubix_i2c_tb.dut.u_peripheral.u_core.ready
+kubix_i2c_tb.dut.u_peripheral.u_core.done
+kubix_i2c_tb.dut.u_peripheral.u_core.bus_hold
+kubix_i2c_tb.dut.u_peripheral.u_core.ack_err
+kubix_i2c_tb.dut.u_peripheral.u_core.scl_oe_n
+kubix_i2c_tb.dut.u_peripheral.u_core.sda_oe_n
+kubix_i2c_tb.slave.sda_drive_low
+@22
+kubix_i2c_tb.slave.reg_ptr[15:0]
+kubix_i2c_tb.slave.payload_writes
+kubix_i2c_tb.slave.master_acks
+kubix_i2c_tb.slave.master_nacks
+kubix_i2c_tb.slave.slave_nacks
+kubix_i2c_tb.result_a5[31:0]
+kubix_i2c_tb.result_5a[31:0]
+kubix_i2c_tb.result_block[31:0]
+kubix_i2c_tb.result_nack[31:0]
+kubix_i2c_tb.result_final[31:0]
