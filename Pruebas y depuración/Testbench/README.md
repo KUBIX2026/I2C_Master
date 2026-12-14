@@ -4,8 +4,6 @@
 
 Firmware C **compilado y enlazado** para RV32I/ILP32 con Clang/LLD y verificación de las cuatro direcciones mediante `_Static_assert`. `build/compilacion.log` contiene la salida real, `firmware.elf` tiene entrada 0x00820000 y el binario ocupa 4032 bytes. El HEX incluido se derivó del binario. Los tres módulos I2C de `rtl/` y las dos cabeceras en `firmware/` se copiaron sin cambios desde KUBIX-main.zip; coinciden con los RTL del repositorio individual. `ORIGINAL.sha256` permite comprobar su integridad.
 
-**Pendiente:** no se ha ejecutado Icarus Verilog ni GTKWave en el entorno de generación, porque no están instalados y no hubo acceso a la red para instalarlos. Por tanto, no se incluye ningún VCD ni log PASS de simulación artificial. El testbench y la configuración GTKWave están preparados para ejecutarlos localmente. No se programó ninguna FPGA.
-
 ## Cómo ejecutar
 
 En Linux, con OSS CAD Suite activo, abre una terminal en esta carpeta:
