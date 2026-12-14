@@ -63,8 +63,8 @@ Este documento centraliza la planificación, asignación de responsables, depend
 | **T-12** Diagrama estados I²C Master | | | | | | | | | ✅ | | | |
 | **T-13** Animaciones Datapath–ASM | | | | | | | | | ✅ | | | |
 | **T-15** Verificación, pruebas y depuración | | | | | | | | | ✅ | ✅ | | |
-| **T-16** Integración hardware–software | | | | | | | | | | | | 🟨 |
-| **T-17** Integración y funcionamiento sistema | | | | | | | | | | | | ⬜ |
+| **T-16** Integración hardware–software | | | | | | | | | | | | ✅ |
+| **T-17** Integración y funcionamiento sistema | | | | | | | | | | | | ✅ |
 | **T-18** Organización y doc. en GitHub | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ | ✅ |
 
 > **Leyenda:** ✅ Terminada · 🟨 En desarrollo · ⬜ Pendiente
