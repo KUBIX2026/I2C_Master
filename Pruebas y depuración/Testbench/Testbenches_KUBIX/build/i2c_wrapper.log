@@ -1,0 +1,3 @@
+VCD info: dumpfile build/i2c_wrapper.vcd opened for output.
+PASS WRAPPER: decoder KUBIX, cs, offsets, wmask, permisos, lectura registrada y ACK/NACK
+tests/i2c_wrapper_tb.v:60: $finish called at 883726680 (1ps)

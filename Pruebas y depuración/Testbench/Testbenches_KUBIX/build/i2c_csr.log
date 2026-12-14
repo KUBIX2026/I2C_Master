@@ -1,0 +1,3 @@
+VCD info: dumpfile build/i2c_csr.vcd opened for output.
+PASS CSR: reset, mapa, permisos, TX/RX, strobe, direccion, STATUS y SW_RST
+tests/i2c_csr_tb.v:53: $finish called at 883912870 (1ps)

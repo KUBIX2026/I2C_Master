@@ -1,0 +1,21 @@
+     VMA      LMA     Size Align Out     In      Symbol
+  820000   820000      fc0     4 .text
+  820000   820000       10     1         /tmp/start-ce702e.o:(.text.start)
+  820000   820000        0     1                 $x
+  820000   820000        0     1                 _start
+  820010   820010        0     4         /tmp/start-ce702e.o:(.text)
+  820010   820010      fb0     4         /tmp/test_i2c-acd418.o:(.text)
+  820010   820010        0     1                 $x
+  820010   820010      b28     1                 test_main
+  820b38   820b38      284     1                 eeprom_write_at
+  820dbc   820dbc      204     1                 kubix_eeprom_set_pointer
+  820fc0   820fc0        0     1 
+  820fc0   820fc0        0     1 
+       0        0       1c     1 .riscv.attributes
+       0        0       1c     1         <internal>:(.riscv.attributes)
+       0        0       a0     4 .symtab
+       0        0       a0     4         <internal>:(.symtab)
+       0        0       33     1 .shstrtab
+       0        0       33     1         <internal>:(.shstrtab)
+       0        0       52     1 .strtab
+       0        0       52     1         <internal>:(.strtab)

@@ -1,0 +1,44 @@
+[*] GTKWave Analyzer save file
+[dumpfile] "build/i2c_wrapper.vcd"
+[timestart] 0
+[size] 1450 850
+@28
+i2c_wrapper_tb.scl
+@28
+i2c_wrapper_tb.sda
+@22
+i2c_wrapper_tb.step[31:0]
+@28
+i2c_wrapper_tb.reset
+@22
+i2c_wrapper_tb.mem_addr[31:0]
+@22
+i2c_wrapper_tb.cs[10:0]
+@28
+i2c_wrapper_tb.rd
+@28
+i2c_wrapper_tb.wr
+@22
+i2c_wrapper_tb.mem_wdata[31:0]
+@22
+i2c_wrapper_tb.mem_wmask[3:0]
+@28
+i2c_wrapper_tb.dut.valid_addr
+@28
+i2c_wrapper_tb.dut.valid_read
+@28
+i2c_wrapper_tb.dut.valid_write
+@22
+i2c_wrapper_tb.dut.core_read[31:0]
+@22
+i2c_wrapper_tb.i2c_dout[31:0]
+@22
+i2c_wrapper_tb.mem_rdata[31:0]
+@28
+i2c_wrapper_tb.dut.u_peripheral.cmd_strobe
+@22
+i2c_wrapper_tb.dut.u_peripheral.status[3:0]
+@22
+i2c_wrapper_tb.dut.u_peripheral.prescaler[15:0]
+@22
+i2c_wrapper_tb.dut.u_peripheral.u_core.state[3:0]
