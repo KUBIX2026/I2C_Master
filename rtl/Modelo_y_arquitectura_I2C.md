@@ -1,188 +1,107 @@
-# Implementación RTL e integración del periférico I²C Master con FemtoRV32
+# Implementación e integración del periférico I²C Master
 
-> Material de apoyo para la sustentación del proyecto KUBIX.
+## 1. Arquitectura general
 
-## 1. Objetivo
+La implementación se divide en tres módulos:
 
-Se desarrolló un periférico maestro I²C en Verilog para que el
-procesador FemtoRV32 pueda comunicarse con dispositivos externos,
-especialmente una memoria EEPROM. El procesador solicita operaciones
-mediante registros mapeados en memoria (MMIO); el hardware ejecuta la
-secuencia del protocolo y devuelve datos y estados.
+| Módulo | Responsabilidad |
+|---|---|
+| `perip_i2c.v` | Adapta y valida las operaciones de lectura y escritura provenientes del SoC. |
+| `peripheral_i2c.v` | Administra los registros de control, estado, datos y prescaler (CSR). |
+| `i2c_master_core.v` | Ejecuta las operaciones del protocolo I²C y controla las líneas físicas `SCL` y `SDA`. |
 
-## 2. Arquitectura RTL
+## 2. Módulos RTL
 
-La implementación se organiza en tres módulos:
+### `perip_i2c.v` — Adaptador de bus
 
-``` text
-FemtoRV32
-   |
-Bus del SoC / MMIO
-   |
-perip_i2c.v
-Adaptador del bus
-   |
-peripheral_i2c.v
-Banco de registros CSR
-   |
-i2c_master_core.v
-FSM + datapath + temporización
-   |
-SCL / SDA
-   |
-EEPROM externa
-```
+- Acepta los desplazamientos `0x0`, `0x4`, `0x8` y `0xC`.
+- Valida selección, lectura/escritura y máscara de escritura.
+- Solo permite escrituras de palabra completa (`wmask == 4'hF`).
+- Rechaza escrituras al registro `STATUS` y operaciones simultáneas de lectura y escritura.
+- Entrega al banco CSR las operaciones válidas y devuelve los datos al SoC.
 
-## 3. Responsabilidad de cada módulo
+### `peripheral_i2c.v` — Registros CSR
 
-### 3.1 `perip_i2c.v` --- Adaptador del bus
+| Offset | Registro | Función |
+|---|---|---|
+| `0x0` | `CTRL` | Comandos START, STOP, WRITE, READ y SW_RST; también carga la dirección del esclavo. |
+| `0x4` | `STATUS` | Indicadores READY, BUS_HOLD, DONE y ACK_ERR. |
+| `0x8` | `DATA` | Dato para transmitir o byte recibido. |
+| `0xC` | `PRESCALER` | Ajusta la temporización de SCL. |
 
-Conecta el bus general del SoC con la interfaz interna del periférico.
+`cmd_strobe` genera un pulso de un ciclo cuando se escribe `CTRL` para notificar al núcleo que hay un comando nuevo. La dirección del esclavo es de 7 bits y los datos son de 8 bits.
 
--   Recibe `clk`, `reset`, `cs`, `addr`, `d_in`, `rd`, `wr` y `wmask`.
--   Valida que el offset corresponda a `0x0000`, `0x0004`, `0x0008` o
-    `0x000C`.
--   Acepta escrituras de palabra completa (`wmask == 4'hF`).
--   Rechaza escrituras al registro `STATUS`.
--   Evita aceptar una lectura y escritura simultáneas.
--   Registra el dato de lectura en `d_out`.
+### `i2c_master_core.v` — Núcleo I²C
 
-Este módulo adapta y valida los accesos; no genera las transiciones del
-protocolo I²C.
+Máquina de estados de nueve estados:
 
-### 3.2 `peripheral_i2c.v` --- Banco de registros CSR
+`ST_IDLE`, `ST_START`, `ST_REP_START`, `ST_SEND_BYTE`, `ST_CHECK_ACK`, `ST_HOLD`, `ST_READ_BYTE`, `ST_SEND_ACK_NACK` y `ST_STOP`.
 
-Traduce los accesos del procesador en comandos y parámetros para el
-núcleo I²C. También permite consultar estados y datos recibidos.
+Elementos principales:
+- `shift_reg` y `rx_shift`: desplazamiento de datos transmitidos y recibidos.
+- `bit_cnt`: cuenta los bits del byte.
+- `presc_cnt`: genera la temporización.
+- `phase`: divide cada periodo de SCL en cuatro fases (`Q0`–`Q3`).
+- `rx_data`: entrega el byte recibido.
 
-    Offset Registro      Función
-  -------- ------------- ---------------------------------------------
-    `0x00` `CTRL`        Comandos y dirección del esclavo
-    `0x04` `STATUS`      Indicadores de estado
-    `0x08` `DATA`        Escritura del byte TX y lectura del byte RX
-    `0x0C` `PRESCALER`   Configuración de temporización
+Con `prescaler = 62` y reloj de entrada de 25 MHz:
 
-Al escribir en `CTRL`, el módulo genera `cmd_strobe`, un pulso de un
-ciclo que avisa al núcleo que hay un nuevo comando.
+\[
+f_{SCL} = \frac{25\,MHz}{4(62+1)} \approx 99.2\,kHz
+\]
 
-Campos relevantes: - `CTRL[5:0]`: bits de comando. - `CTRL[14:8]`:
-dirección de esclavo de siete bits; se actualiza cuando `CTRL[0]`
-solicita START. - `DATA[7:0]`: byte transmitido o último byte
-recibido. - `PRESCALER[15:0]`: divisor de temporización.
+Las líneas `SCL` y `SDA` usan Open-Drain: el núcleo conduce nivel bajo o libera la línea (`Z`); las resistencias pull-up proporcionan el nivel alto.
 
-El prescaler se inicializa en `62`, indicado en el código como
-aproximadamente 100 kHz con reloj de 25 MHz.
+## 3. Integración con FemtoRV32 en `SOC.v`
 
-El registro `STATUS` contiene: \| Bit \| Indicador \| Significado \|
-\|---:\|---\|---\| \| 0 \| `READY` \| Controlador disponible \| \| 1 \|
-`BUS_HOLD` \| Transacción/bus retenido \| \| 2 \| `DONE` \| Operación
-completada \| \| 3 \| `ACK_ERR` \| Se detectó NACK \|
+La conexión con el procesador se realiza mediante **MMIO (Memory-Mapped I/O)**. En `SOC.v` se añadieron los siguientes elementos:
 
-### 3.3 `i2c_master_core.v` --- Núcleo maestro
+| Elemento añadido | Función |
+|---|---|
+| Puertos `inout i2c_scl` y `inout i2c_sda` | Exponen las líneas del controlador hacia los pines físicos de la FPGA. |
+| `wire [31:0] i2c_dout` | Recibe el dato de lectura que entrega el periférico. |
+| Instancia `perip_i2c i2c_0` | Conecta el adaptador I²C al bus del SoC. |
+| Decodificación `16'h0046` | Asigna al I²C la región `0x00460000–0x0046FFFF`. |
+| `cs[6]` | Selecciona la instancia I²C cuando se accede a esa región. |
+| Entrada al mux `mem_rdata = i2c_dout` | Devuelve al procesador los datos leídos del periférico. |
 
-Ejecuta el protocolo I²C. Recibe comandos, dirección, datos y prescaler;
-controla SCL/SDA y devuelve el byte recibido y el estado.
+### Conexión de la instancia
 
-La FSM implementa nueve estados:
+En `SOC.v`, la instancia `i2c_0` conecta:
+- `clk` con el reloj del SoC.
+- `reset` con `!cpu_resetn`.
+- `cs` con `cs[6]`.
+- `addr` con `mem_addr[15:0]` para entregar el offset interno.
+- `d_in` con `mem_wdata`.
+- `rd` y `wr` con las señales de lectura y escritura del bus.
+- `wmask` con `mem_wmask`.
+- `d_out` con `i2c_dout`.
+- `scl` y `sda` con los puertos físicos `i2c_scl` e `i2c_sda`.
 
-  Estado               Función
-  -------------------- ------------------------------------------
-  `ST_IDLE`            Espera una orden
-  `ST_START`           Genera START
-  `ST_REP_START`       Genera START repetido
-  `ST_SEND_BYTE`       Transmite ocho bits
-  `ST_CHECK_ACK`       Comprueba ACK/NACK
-  `ST_HOLD`            Mantiene la transacción para otra orden
-  `ST_READ_BYTE`       Recibe ocho bits
-  `ST_SEND_ACK_NACK`   El maestro confirma o termina la lectura
-  `ST_STOP`            Genera STOP
+### Decodificación y retorno de lectura
 
-El datapath utiliza `shift_reg` para transmitir, `rx_shift` para
-reconstruir el byte recibido, `rx_data` para conservarlo, `bit_cnt` para
-contar bits, `presc_cnt` para dividir el reloj y `phase` para
-seleccionar la subfase.
+El decodificador examina `mem_addr[31:16]`. Cuando encuentra `16'h0046`, activa la selección `cs = 10'b0001000000`; por eso la instancia recibe `cs[6]`.
 
-Cada periodo SCL se divide en cuatro fases: - `Q0`: SCL bajo; cambio
-seguro de SDA. - `Q1`: SCL bajo; tiempo de establecimiento. - `Q2`: SCL
-alto; muestreo de SDA y ACK/NACK. - `Q3`: SCL alto; cierre del bit y
-condiciones START/STOP.
+En el multiplexor de lectura, cuando la selección corresponde a `10'b0001000000`, se asigna `mem_rdata = i2c_dout`. Así, los datos del periférico regresan al bus de lectura del FemtoRV32.
 
-### Open-Drain y clock stretching
+**Mapa de direcciones:** base I²C `0x00460000`; registros internos: `CTRL +0x0`, `STATUS +0x4`, `DATA +0x8` y `PRESCALER +0xC`.
 
-SCL y SDA son puertos `inout`. El núcleo fuerza un cero o libera la
-línea a alta impedancia (`Z`); el nivel alto se obtiene mediante
-resistencias pull-up externas. El código sincroniza las entradas SCL/SDA
-con dos flip-flops y contempla la espera cuando el esclavo mantiene SCL
-en bajo (*clock stretching*).
+### Recorrido de una operación
 
-## 4. Relación entre los módulos
+1. El procesador accede a una dirección de la región I²C.
+2. El decodificador de `SOC.v` activa `cs[6]`.
+3. `perip_i2c.v` valida la operación y el offset.
+4. `peripheral_i2c.v` selecciona el registro correspondiente.
+5. `i2c_master_core.v` ejecuta el comando y controla `SCL`/`SDA`.
+6. Para una lectura, `i2c_dout` se selecciona en el mux y el dato vuelve al procesador por `mem_rdata`.
 
-1.  FemtoRV32 realiza una escritura MMIO.
-2.  El decodificador del SoC activa `cs` y entrega dirección, dato y
-    controles.
-3.  `perip_i2c.v` valida dirección, operación y máscara.
-4.  `peripheral_i2c.v` actualiza el registro; al escribir `CTRL`, genera
-    `cmd_strobe`.
-5.  `i2c_master_core.v` interpreta el comando y ejecuta la secuencia
-    I²C.
-6.  El núcleo transmite o recibe por SCL/SDA y actualiza el estado.
-7.  El procesador consulta `STATUS` o `DATA` mediante una lectura MMIO.
+## 4. Archivos para mostrar
 
-En síntesis: **el adaptador valida el acceso, el banco de registros
-traduce el acceso en comandos y el núcleo ejecuta el protocolo**.
+| Orden | Archivo | Parte que conviene señalar |
+|---|---|---|
+| 1 | `perip_i2c.v` | `valid_addr`, `valid_read` y `valid_write`. |
+| 2 | `peripheral_i2c.v` | Registros CSR, selección por dirección y `cmd_strobe`. |
+| 3 | `i2c_master_core.v` | Estados de la FSM, prescaler, fases y control Open-Drain. |
+| 4 | `SOC.v` | Puertos `i2c_scl/i2c_sda`, señal `i2c_dout`, instancia `i2c_0`, decodificación `0x0046`, selección `cs[6]` y mux `mem_rdata`. |
 
-## 5. Integración con FemtoRV32 mediante MMIO
-
-MMIO (*Memory-Mapped I/O*) permite controlar el periférico leyendo y
-escribiendo direcciones del mapa del SoC.
-
-La integración requiere: - Decodificar la región asignada al I²C y
-activar `cs`. - Conectar dirección, datos, lectura, escritura y máscara
-a `perip_i2c`. - Incorporar `d_out` al camino de retorno/multiplexor de
-lectura. - Conectar los puertos físicos SCL y SDA a los pines de la
-plataforma.
-
-En el fragmento de `perip_i2c.v` suministrado, el comentario identifica
-la región `0x00460000–0x0046FFFF`. Los registros se seleccionan mediante
-los offsets `0x0000`, `0x0004`, `0x0008` y `0x000C`.
-
-> Antes de la sustentación, confirmar que el `SOC.v` de la versión final
-> decodifica esa misma región y conecta correctamente `cs`. La dirección
-> efectiva depende de la versión integrada del SoC.
-
-## 6. Qué mostrar durante la exposición
-
-1.  Diagrama de arquitectura: FemtoRV32 → adaptador → CSR → núcleo →
-    EEPROM.
-2.  `perip_i2c.v`: validación de direcciones, permisos y lectura
-    registrada.
-3.  `peripheral_i2c.v`: mapa de registros, `cmd_strobe` e instancia del
-    núcleo.
-4.  `i2c_master_core.v`: FSM, prescaler, fases Q0--Q3 y Open-Drain.
-5.  `SOC.v`: decodificación MMIO, selección del periférico y retorno de
-    datos.
-
-## 7. Guion oral breve
-
-"Después de definir el comportamiento y la arquitectura, implementamos
-el periférico en tres módulos. `perip_i2c` adapta y valida los accesos
-del bus del SoC. `peripheral_i2c` contiene los registros de control,
-estado, datos y prescaler; cuando el procesador escribe un comando
-genera un pulso `cmd_strobe`. Finalmente, `i2c_master_core` ejecuta la
-operación mediante una máquina de estados, contadores y registros de
-desplazamiento, controlando SCL y SDA.
-
-La conexión con FemtoRV32 se realiza mediante MMIO. El procesador accede
-a los registros usando direcciones del mapa del SoC; el decodificador
-selecciona el periférico y el multiplexor devuelve los datos leídos.
-Así, el procesador solicita la operación, los registros configuran el
-controlador y el núcleo realiza la comunicación I²C."
-
-## 8. Archivos relacionados
-
--   `rtl/perip_i2c.v` --- adaptador del bus.
--   `rtl/peripheral_i2c.v` --- registros CSR y conexión con el núcleo.
--   `rtl/i2c_master_core.v` --- FSM, datapath y control del bus.
--   `SOC.v` --- decodificación MMIO e integración en el SoC.
--   `firmware/` --- control desde software C.
--   `diagramas/` --- modelo, arquitectura y secuencias.
+**Idea clave:** `perip_i2c` valida el acceso, `peripheral_i2c` gestiona los registros, `i2c_master_core` ejecuta el protocolo y `SOC.v` integra el periférico al mapa MMIO y conecta sus señales al procesador y a los pines de la FPGA.
