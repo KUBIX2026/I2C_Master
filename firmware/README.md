@@ -1,5 +1,5 @@
 # Firmware de Integración
 
-Este directorio contiene los programas de prueba e integración en C para el SoC FemtoRV32. Los drivers propios de cada periférico se alojan en `cores/<periferico>/firmware/`.
+Este directorio contiene el programa de integración en C para el SoC FemtoRV32. Los drivers propios de cada periférico se alojan en en este archivo i2c_eeprom.h, donde se ven cambios en la designacion de memoria dentro de los espacios asignados inicialmente.
 
-- `i2c_test/main.c`: Programa de verificación del controlador `I2C_Master` y escritura/lectura de puntajes en memoria EEPROM (`0x50`).
+Esta cabecera está integrada por los archivos i2c_eeprom.c, i2c_eeprom.h, i2c_regs.h, i2c_eeprom_example.c, hwi2c.c, hwi2c.h que se encuentran en la carpeta 
