@@ -1,0 +1,5 @@
+VCD info: dumpfile build/kubix_i2c.vcd opened for output.
+RESULT signature=600d600d step=19 rc=0 prescaler=269 device=00000050 A5=000000a5 5A=0000005a block=0000484f NACK=0000000d FINAL=00000005
+MMIO reads=2880 writes=78 payload_writes=4 slave_nacks=8 master_acks=1 master_nacks=3 SDA=1 SCL=1
+PASS KUBIX I2C: CPU + driver original + MMIO + EEPROM + ACK/NACK + lectura consecutiva
+tests/kubix_i2c_tb.v:119: $finish called at 21090326112 (1ps)
